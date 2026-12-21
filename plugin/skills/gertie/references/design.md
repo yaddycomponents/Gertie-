@@ -143,6 +143,19 @@ Colour carries meaning; decoration is what is left when it does not.
 - **Four figures per frame at most**, one of them the hero. A wall of six stats is a
   spreadsheet; split it across scenes, one or two at a time, with room to land.
 - **Draw comparisons at the same scale.** Two bars of the same quantity share an axis.
+- **A ranking shows its rank.** A top five is not five equal boxes in a row. Tell it over
+  time (count down from five, number one alone and largest), or give it a hierarchy in one
+  frame (number one at twice the size, two to five as a quiet list beside it). Equal cards
+  say the order does not matter.
+
+## Texture and graphics
+
+- **Texture is quieter than content.** A pattern, shader or swirl sits at low contrast
+  behind the content, never at full strength under text or cards.
+- **One hue for every graphic in a frame,** 3D models, shaders and canvases included: shades
+  of the accent or the ground, from the style. A different loud texture on every card is
+  noise, not variety; vary the content instead. The taste check counts the hues inside
+  canvas and SVG graphics too.
 
 Depth and shadows, text over photos and screenshots, recreated product screens, and
 finishing touches are in [craft.md](craft.md).

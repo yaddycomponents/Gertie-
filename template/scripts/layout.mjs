@@ -14,7 +14,7 @@
 export const findLayout = () => {
   const frame = document.querySelector('[data-frame]')
   const scene = frame.firstElementChild.getBoundingClientRect()
-  if (Math.abs(scene.left) > 1 || Math.abs(scene.top) > 1) return { notes: [], texts: [] }
+  if (Math.abs(scene.left) > 1 || Math.abs(scene.top) > 1) return { notes: [], texts: [], graphics: [] }
   const box = frame.getBoundingClientRect()
 
   const opacity = (el) => { let o = 1; for (let p = el; p && p !== frame; p = p.parentElement) o *= Number(getComputedStyle(p).opacity); return o }
@@ -61,7 +61,7 @@ export const findLayout = () => {
       if (clip) { b.left = Math.max(b.left, clip.left); b.right = Math.min(b.right, clip.right); b.top = Math.max(b.top, clip.top); b.bottom = Math.min(b.bottom, clip.bottom) }
       return b
     }).filter((b) => b.right > b.left && b.bottom > b.top)
-    pieces.push({ el, nodes, rect, ink, ground, solid, rotated, text: nodes.map((n) => n.textContent).join(''), size, color: s.color, overlay: !!el.closest('[data-overlay]') })
+    pieces.push({ el, nodes, rect, ink, ground, solid, rotated, fade: opacity(el), text: nodes.map((n) => n.textContent).join(''), size, color: s.color, overlay: !!el.closest('[data-overlay]') })
   }
 
   const notes = []
@@ -152,12 +152,20 @@ export const findLayout = () => {
   }
   if (orphans.length) notes.push(`headline ends on one short word alone on its line: ${orphans.slice(0, 2).map(quote).join(', ')}`)
 
+  // Graphics drawn as pixels (3D canvases, shaders, SVG art) are invisible to the colour
+  // checks that read styles, so shots.mjs counts their hues from the screenshot.
+  const graphics = [...frame.querySelectorAll('canvas, svg')]
+    .filter((el) => !el.closest('[data-taste-skip]') && !el.parentElement.closest('svg') && opacity(el) > 0.25)
+    .map((el) => el.getBoundingClientRect())
+    .filter((r) => r.width * r.height > box.width * box.height * 0.015)
+    .map((r) => ({ x: Math.max(0, r.left - box.left), y: Math.max(0, r.top - box.top), w: Math.min(r.width, box.width), h: Math.min(r.height, box.height) }))
+
   const texts = pieces.map((p) => ({
     text: p.text.trim().slice(0, 28),
     x: p.rect.left - box.left, y: p.rect.top - box.top, w: p.rect.width, h: p.rect.height,
     size: p.size, color: p.color,
     ground: p.ground && { x: p.ground.left - box.left, y: p.ground.top - box.top, w: p.ground.width, h: p.ground.height },
-    solid: p.solid, rotated: p.rotated,
+    solid: p.solid, rotated: p.rotated, fade: p.fade,
   }))
-  return { notes, texts }
+  return { notes, texts, graphics }
 }

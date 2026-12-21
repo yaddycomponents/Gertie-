@@ -188,6 +188,7 @@ The next `npm run record` mixes each clip in at the start of its scene.
 |---|---|
 | `SKILL.md` | the nine steps: talk, research, treatment, project, look test, beat sheet, build, look and fix, export |
 | `references/brief.md` | the conversation before any code: what to ask, what to research, the treatment the user approves |
+| `references/research.md` | the reference board: collecting frames, taking references apart, what to take and change |
 | `references/design.md` | hierarchy, colour, type, layout and numbers, and the generated look to avoid |
 | `references/craft.md` | colour ramps, depth and shadows, text over pictures, recreated product screens |
 | `references/editing.md` | cuts, transitions, structure, and sound only when chosen |

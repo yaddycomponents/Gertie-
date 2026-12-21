@@ -32,7 +32,7 @@ import { join } from 'node:path'
 import ffmpegStatic from 'ffmpeg-static'
 import { findTaste } from './taste.mjs'
 import { findLayout } from './layout.mjs'
-import { readPng, faintText } from './pixels.mjs'
+import { readPng, faintText, graphicHues } from './pixels.mjs'
 
 const OUT = join('out', 'shots')
 const [only, timesArg] = process.argv.slice(2)
@@ -135,7 +135,10 @@ async function shoot(index) {
     for (const note of await page.evaluate(findTaste)) taste.add(note)
     const layout = await page.evaluate(findLayout)
     for (const note of layout.notes) taste.add(note)
-    for (const f of faintText(readPng(await page.screenshot({ type: 'png' })), layout.texts)) faint.add(f)
+    const png = readPng(await page.screenshot({ type: 'png' }))
+    for (const f of faintText(png, layout.texts)) faint.add(f)
+    const hues = graphicHues(png, layout.graphics)
+    if (hues.length > 2) taste.add(`graphics (canvas or SVG) use ${hues.length} loud colours (${hues.join(', ')}): give every graphic in the frame one hue from the style`)
     const mid = !times && at !== end
     const file = mid ? join(OUT, id, `${name}@${at.toFixed(1).padStart(5, '0')}s.jpg`)
       : join(DIR, times ? `${name}@${at.toFixed(1).padStart(5, '0')}s.jpg` : `${name}.jpg`)

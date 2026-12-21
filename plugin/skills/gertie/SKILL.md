@@ -11,8 +11,8 @@ a slide, a product screen, a game level or a 3D shot, and one film can mix them.
 
 Work through the steps in order. Each ends on a check; move on when the check passes.
 
-Steps 1–3 are a conversation: no project, file or code exists until the user has approved
-the treatment, even when the folder is already a fresh starter project. The exception is
+Steps 1–3 are a conversation: no scene or code is written until the user has approved
+the treatment (creating the project early only to hold the reference board is fine), even when the folder is already a fresh starter project. The exception is
 a change to a film the user has already made (fix a scene, restyle, re-record): go straight to the project (step 4) and the step the change needs. If the
 user says to skip the questions, state your assumptions in a few lines and carry on.
 
@@ -29,12 +29,13 @@ know it does not exist.
 
 ## 2. Research
 
-Before proposing anything, look: the product itself (its real screens and words), three to
-five reference films of the same kind when you can search the web, and a source for every
-fact. Say what you looked at. Details are in [brief.md](references/brief.md).
+Before proposing anything, look: the product itself (its real screens and words), a
+reference board of twelve to twenty frames from three to five references taken apart beat
+by beat ([research.md](references/research.md)), and a source for every fact. Show the
+board.
 
-Done when you can name the product moment the film shows, two or three references with
-what each teaches, and where each fact comes from.
+Done when the user has seen the board, each beat you will propose names the device it
+borrows and from where, and each fact has a source.
 
 ## 3. Propose the treatment
 
