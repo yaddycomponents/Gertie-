@@ -4,9 +4,10 @@ A film or deck written as code. The ordered `scenes` array in `src/scenes/index.
 whole thing; `Stage` plays it. A scene can be a slide, a product screen, a game level or a
 3D shot.
 
-To plan a film, pick a deck type, style or medium, or review one, use the `gertie` skill in
-`.claude/skills/gertie/`. It holds the catalogs, recipes and pacing rules. This file holds
-the code rules.
+A new film starts as a conversation, not code: follow the `gertie` skill in
+`.claude/skills/gertie/`, which talks the idea through with the user, researches the product
+and references, and gets a treatment approved before any scene is written. The skill also
+holds the catalogs, recipes and pacing rules. This file holds the code rules.
 
 ## The layers
 

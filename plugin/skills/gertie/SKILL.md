@@ -1,6 +1,6 @@
 ---
 name: gertie
-description: Build motion-graphic decks and short films in React with Gertie — slides, product-UI demos, game-style levels and 3D scenes, in a built-in or custom brand style, exported as mp4. Use when asked for a deck, slides, a presentation, a pitch, a recap, an explainer, a product demo video or a launch video — to start a project, write or restyle scenes, review them by screenshot, or export.
+description: Plan and build motion-graphic decks and short films in React with Gertie — slides, product-UI demos, game-style levels and 3D scenes, in a built-in or custom brand style, exported as mp4. Use when asked for a deck, slides, a presentation, a pitch, a recap, an explainer, a product demo video or a launch video — to shape the idea with the user, research it, start a project, write or restyle scenes, review them by screenshot, or export.
 ---
 
 # Gertie
@@ -11,7 +11,49 @@ a slide, a product screen, a game level or a 3D shot, and one film can mix them.
 
 Work through the steps in order. Each ends on a check; move on when the check passes.
 
-## 1. Find the project
+Steps 1–3 are a conversation: no project, file or code exists until the user has approved
+the treatment, even when the folder is already a fresh starter project. The exception is
+a change to a film the user has already made (fix a scene, restyle, re-record): go straight to step 4's project and the step the change needs. If the
+user says to skip the questions, state your assumptions in a few lines and carry on.
+
+## 1. Talk first
+
+Get the idea in the user's words, play it back in two sentences, and collect what they
+already have: product links or screenshots, brand files, facts, assets, references. Then
+ask what their request leaves open, in rounds of at most four questions with options and a
+recommendation. What to ask, and in what order, is in [brief.md](references/brief.md).
+
+Done when you know the purpose, the audience and the moment, and have their material or
+know it does not exist.
+
+## 2. Research
+
+Before proposing anything, look: the product itself (its real screens and words), three to
+five reference films of the same kind when you can search the web, and a source for every
+fact. Say what you looked at. Details are in [brief.md](references/brief.md).
+
+Done when you can name the product moment the film shows, two or three references with
+what each teaches, and where each fact comes from.
+
+## 3. Propose the treatment
+
+Choose:
+
+- a **deck type** from [deck-types.md](references/deck-types.md);
+- a **style** from [styles.md](references/styles.md), or make theirs (same file, "Your own
+  style");
+- the **medium** for each part of the story: slides, interface, world or 3D, from
+  [kits.md](references/kits.md). Slides explain; an interface shows a product working; a
+  world makes a recap playful; 3D gives one moment weight. Most films are mostly one
+  medium with one or two scenes of another.
+
+Write them into the treatment in [brief.md](references/brief.md): purpose, audience, one
+line, format, look, medium, sound, five to eight beats, what you still need, what is
+unconfirmed. Describe the first three seconds; the purpose lands there.
+
+Done when the user approves the treatment. Their changes go back into it before you build.
+
+## 4. Find the project
 
 A Gertie project has `src/scenes/index.js` and `src/themes/`. If the working folder is one,
 read its `AGENTS.md` and continue.
@@ -25,34 +67,9 @@ cd <folder> && npm install && npx playwright install chromium
 
 Done when `npm run build` passes.
 
-## 2. Agree the shape before building
+## 5. Write the beat sheet
 
-Settle these with the user, asking only for what their request leaves open:
-
-- **Audience and moment** — presented live by a speaker, or watched alone as a film?
-- **The one line** — the single sentence a viewer should repeat afterwards.
-- **Length and format** — default 45–90 s for a film, 6–12 scenes for a live deck;
-  landscape unless it is for phones.
-- **Source of facts** — where every number and name comes from.
-- **Look** — a built-in style, or their own brand colours and fonts.
-- **Assets** — anything of theirs to include: a logo, a model, a character, music.
-
-Then choose:
-
-- a **deck type** from [deck-types.md](references/deck-types.md);
-- a **style** from [styles.md](references/styles.md), or make theirs (same file, "Your own
-  style");
-- the **medium** for each part of the story: slides, interface, world or 3D, from
-  [kits.md](references/kits.md). Slides explain; an interface shows a product working; a
-  world makes a recap playful; 3D gives one moment weight. Most films are mostly one
-  medium with one or two scenes of another.
-
-Say what you chose and why, in a line each. Done when you can state the audience, the one
-line, the type, the style and the medium.
-
-## 3. Write the beat sheet
-
-List the scenes before writing code: `id`, medium, the one point it makes, seconds. Slide
+Expand the treatment's beats into scenes: `id`, medium, the one point it makes, seconds. Slide
 archetypes and timings are in [scenes.md](references/scenes.md).
 
 - One point per scene. A scene that needs two sentences to describe is two scenes.
@@ -61,10 +78,10 @@ archetypes and timings are in [scenes.md](references/scenes.md).
 - Text is a kicker, a headline and at most one supporting line. Shape and motion carry the
   rest.
 
-Show the beat sheet to the user when the film is longer than about eight scenes or the
-subject is unfamiliar. Done when every scene has one point and every number has a source.
+Show the beat sheet to the user when it departs from the treatment or the film runs past
+about eight scenes. Done when every scene has one point and every number has a source.
 
-## 4. Build
+## 6. Build
 
 Follow the project's `AGENTS.md` for the code rules, and read the example scene for the
 medium before writing your own. Then use:
@@ -84,7 +101,7 @@ its own layer first — a token in the style file, a preset in `src/motion.js`, 
 
 Done when `npm run lint` and `npm run build` pass.
 
-## 5. Look, then fix
+## 7. Look, then fix
 
 ```bash
 npm run shots                    # every scene, just before its time runs out → out/shots/sheet.jpg
@@ -98,7 +115,7 @@ and 3D scene gets a filmstrip: the report cannot see inside them.
 Done when the command reports no problems **and** every scene passes the review list by
 eye. A clean report with an unread sheet is not done.
 
-## 6. Export
+## 8. Export
 
 ```bash
 npm run record        # → deck.mp4 at the deck's format, with its sound
