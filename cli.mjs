@@ -14,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const ROOT = dirname(fileURLToPath(import.meta.url))
 const TEMPLATE = join(ROOT, 'template')
-const SKILL = join(ROOT, 'skills', 'gertie')
+const SKILL = join(ROOT, 'plugin', 'skills', 'gertie')
 const SKILL_DEST = join('.claude', 'skills', 'gertie')
 
 // Never copied into a new project, even when present in a development checkout.

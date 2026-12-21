@@ -264,8 +264,8 @@ deck, sound starts after the first click or key press, as browsers require.
 **Narration** is optional. `src/narration.json` holds one line per scene id with a time
 budget; keep its ids in step with `scenes/index.js`, or empty its `scenes` list when the
 film has no voice. `node scripts/tts.mjs --dry` checks each line against its budget with
-no key; `npm run narrate` (needs `ELEVENLABS_API_KEY` and `VOICE_ID` in the environment)
-writes `out/vo/NN-<id>.mp3`, and `npm run record` then starts each clip 0.4 s into its
+no key. `npm run narrate` needs the user's own ElevenLabs key and voice id (the header of
+`scripts/tts.mjs` says how to pass them; never write a key into a file) and writes `out/vo/NN-<id>.mp3`, and `npm run record` then starts each clip 0.4 s into its
 scene. Write for the ear: one sentence per scene, about 2.2 words a second.
 
 Land each effect on the frame of the thing it belongs to. When there is music, give scenes

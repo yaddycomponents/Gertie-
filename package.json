@@ -1,6 +1,6 @@
 {
   "name": "gertie",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Films and decks written as code \u2014 slides, product-UI demos, game-style levels and 3D scenes that play live and export to mp4 \u2014 plus an agent skill that teaches Claude how to make them well.",
   "license": "MIT",
   "type": "module",
@@ -14,8 +14,7 @@
     "!template/dist",
     "!template/out",
     "!template/frames",
-    "skills",
-    ".claude-plugin"
+    "plugin"
   ],
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
