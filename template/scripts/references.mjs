@@ -4,6 +4,7 @@
 //   npm run ref -- frames <video> [seconds between frames]   stills from a video
 //   npm run ref -- board                                      tile every image into references/board.jpg
 //   npm run ref -- swatch <image> [w:h:x:y]                   the main colours of an image, or of one region
+//   npm run ref -- compare <ours> <reference>                 the two side by side at one height → references/compare-<ours>.jpg
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, readdirSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
@@ -25,13 +26,19 @@ if (cmd === 'frames') {
 } else if (cmd === 'board') {
   const list = images()
   if (!list.length) throw new Error(`No images in ${DIR}/ yet.`)
-  const cols = Math.min(5, list.length)
+  // Cells take the shape most of the images have: story frames tile tall, films wide.
+  const tall = list.filter((f) => {
+    const probe = spawnSync(ffmpegStatic, ['-i', join(DIR, f)], { encoding: 'utf8' }).stderr.match(/, (\d{2,5})x(\d{2,5})/)
+    return probe && Number(probe[2]) > Number(probe[1])
+  }).length > list.length / 2
+  const [cw, ch] = tall ? [216, 384] : [480, 270]
+  const cols = Math.min(tall ? 9 : 5, list.length)
   const rows = Math.ceil(list.length / cols)
   const inputs = list.flatMap((f) => ['-i', join(DIR, f)])
-  const scaled = list.map((_, i) => `[${i}]scale=480:270:force_original_aspect_ratio=decrease,pad=480:270:(ow-iw)/2:(oh-ih)/2:color=white[v${i}]`).join(';')
-  const pad = Array.from({ length: cols * rows - list.length }, (_, i) => `color=white:s=480x270:d=1[p${i}]`).join(';')
+  const scaled = list.map((_, i) => `[${i}]scale=${cw}:${ch}:force_original_aspect_ratio=decrease,pad=${cw}:${ch}:(ow-iw)/2:(oh-ih)/2:color=white[v${i}]`).join(';')
+  const pad = Array.from({ length: cols * rows - list.length }, (_, i) => `color=white:s=${cw}x${ch}:d=1[p${i}]`).join(';')
   const all = [...list.map((_, i) => `[v${i}]`), ...Array.from({ length: cols * rows - list.length }, (_, i) => `[p${i}]`)].join('')
-  const layout = Array.from({ length: cols * rows }, (_, i) => `${(i % cols) * 488}_${Math.floor(i / cols) * 278}`).join('|')
+  const layout = Array.from({ length: cols * rows }, (_, i) => `${(i % cols) * (cw + 8)}_${Math.floor(i / cols) * (ch + 8)}`).join('|')
   const graph = `${scaled}${pad ? `;${pad}` : ''};${all}xstack=inputs=${cols * rows}:layout=${layout}:fill=white`
   const r = ff([...inputs, '-filter_complex', graph, '-frames:v', '1', '-q:v', '3', join(DIR, 'board.jpg')])
   if (r.status !== 0) process.exit(1)
@@ -51,6 +58,14 @@ if (cmd === 'frames') {
   }
   const hex = (c) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`
   groups.sort((x, y) => y.n - x.n).slice(0, 6).forEach((g) => console.log(`${hex(g.c)}  ${Math.round((g.n / px.length) * 100)}%`))
+} else if (cmd === 'compare') {
+  if (!a || !b) throw new Error('Give two images: npm run ref -- compare out/shots/03-list.jpg references/top-songs.png')
+  const out = join(DIR, `compare-${basename(a, extname(a))}.jpg`)
+  // Same height, a gap between, ours on the left: differences in margin, size and colour
+  // show when the eye moves across.
+  const r = ff(['-i', a, '-i', b, '-filter_complex', '[0]scale=-2:960[a];[1]scale=-2:960[b];[a]pad=iw+24:ih:0:0:white[ap];[ap][b]hstack', '-q:v', '3', out])
+  if (r.status !== 0) process.exit(1)
+  console.log(`✓ ours | reference → ${out}`)
 } else {
-  console.log('npm run ref -- frames <video> [seconds] | board | swatch <image> [w:h:x:y]')
+  console.log('npm run ref -- frames <video> [seconds] | board | swatch <image> [w:h:x:y] | compare <ours> <reference>')
 }

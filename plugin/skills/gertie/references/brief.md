@@ -22,6 +22,10 @@ Happy to. Three things first:
 
 ## Listening
 
+If the user sent images, a design file or a video, absorb them before asking anything
+(research.md, "When the user sends references"); the first reply plays back what you saw
+and asks only what they leave open.
+
 Start by getting the idea in the user's own words. If their first message is a single
 line, ask what it is, who it is for and where the film will go. Once they answer, play
 the idea back in one sentence before the next round, so a misreading surfaces early.

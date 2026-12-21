@@ -18,7 +18,9 @@ user says to skip the questions, state your assumptions in a few lines and carry
 
 ## 1. Talk first
 
-Keep every message short ([brief.md](references/brief.md), "How to talk"). Get the idea
+Keep every message short ([brief.md](references/brief.md), "How to talk"). When the user
+sends references (images, a design file, a video), they are the spec: absorb them first
+([research.md](references/research.md), "When the user sends references"). Get the idea
 in the user's words, play it back in one sentence, and collect what they
 already have: product links or screenshots, brand files, facts, assets, references. Then
 ask what their request leaves open, in rounds of at most four questions with options and a

@@ -5,9 +5,48 @@ research takes a reference apart until you can say how each of its frames is bui
 then decides what this film takes and what it changes. It costs twenty minutes and saves
 the rebuilds that come from guessing.
 
+## 0. When the user sends references
+
+Images, a Figma file or a video from the user are the brief in its clearest form. They
+come first and outrank everything else: the built-in styles, the genre's habits, your own
+taste. Searching for more only fills what their set leaves open.
+
+1. **Absorb before asking.** Copy them into `references/`, run `npm run ref -- board`, and
+   look at every frame at full size, not only the sheet.
+2. **Catalogue every frame** in `references/notes.md`, one line each: the file, the beat it
+   plays (big number, ranked list, card, quote, identity, summary), its layout, and the
+   devices on it.
+3. **Extract the system:** what stays the same across frames and what changes. Measure it
+   from the images at their own size, not by eye:
+   - the grid: outer margins, where the title sits, the footer, the column widths;
+   - the type: the title, label and hero sizes as a share of the frame height, weight,
+     width, case, and the nearest open fonts (styles.md, "Fonts the user asks for by name");
+   - the palette per ground, sampled with `npm run ref -- swatch`;
+   - the devices: every recurring element (a card, a crop shape, a band of colour along an
+     edge, rays, a numbered list with rules, a summary grid), and how often each appears;
+   - the rhythm: which beat follows which, and how often the ground changes.
+4. **Play it back in a few lines** ("I see: a dark ground with a liquid colour band along
+   the top and bottom, one accent per card, titles in a wide sans at 3% of the height…")
+   and ask only what the set does not answer.
+5. **Map the film onto it.** Every beat of the treatment names the reference frame it
+   follows; every device names the kit part that draws it, or the part to build first.
+6. **Write the style from it:** grounds, accents, fonts and radii in the style file, so the
+   look lives in one place.
+7. **Match it in the look test.** Recreate two of their frames with the film's own words
+   and figures, put each beside its reference with `npm run ref -- compare ours.jpg
+   theirs.png`, and list every difference you can see: margins, sizes, weights, colours,
+   spacing, the devices. Fix and compare again until the two read as one family. Show the
+   user the pairs.
+
+Take the system, not the brand. When the references are another company's product, take
+the layout, rhythm, type behaviour and devices, never its logo, wordmark, web address,
+characters, photography or the people in it. The film carries the user's own name and
+content.
+
 ## 1. Collect frames, not links
 
-Gather twelve to twenty still frames from three to five references, and save each as an
+When the user's set covers the look, collect only what it leaves open. Otherwise gather
+twelve to twenty still frames from three to five references, and save each as an
 image in `references/` with its source in the file name or a `sources.md` beside it.
 
 - **The thing they named, in its current edition.** Its official page or newsroom post, a
