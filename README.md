@@ -43,8 +43,8 @@ Open the folder in Claude Code and ask:
 > Make a 60-second deck about our Q3 launch. Here are the numbers: …
 
 Claude talks it through before building: it asks a few questions with suggested answers,
-looks at your product and at reference films, and shows a one-screen treatment for you to
-approve. Say "skip the questions" to go straight to building.
+looks at your product and at reference films, shows a one-screen treatment, and then one
+finished sample frame for you to approve before it builds the rest. Say "skip the questions" to go straight to building.
 
 The skill is already in the project at `.claude/skills/gertie/`, so there is nothing more to
 install. Other agents pick up the conventions from `AGENTS.md`.
@@ -185,8 +185,10 @@ The next `npm run record` mixes each clip in at the start of its scene.
 
 | File | Holds |
 |---|---|
-| `SKILL.md` | the eight steps: talk, research, treatment, project, beat sheet, build, look and fix, export |
+| `SKILL.md` | the nine steps: talk, research, treatment, project, style frame, beat sheet, build, look and fix, export |
 | `references/brief.md` | the conversation before any code: what to ask, what to research, the treatment the user approves |
+| `references/design.md` | colour, type, layout and numbers, and the generated look to avoid |
+| `references/editing.md` | cuts, transitions, structure, and sound only when chosen |
 | `references/deck-types.md` | ten kinds of deck and film, each with its arc, length and craft notes |
 | `references/styles.md` | what makes each style itself, and how to make your own |
 | `references/scenes.md` | about thirty slide archetypes with layout and timing |

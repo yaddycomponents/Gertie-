@@ -1,6 +1,6 @@
 # The brief
 
-How to run steps 1–3 of the skill: the conversation, the research and the treatment. A
+How to run the conversation steps of the skill: the talk, the research, the treatment and the style frame. A
 film made from a guess gets rebuilt; ten minutes of talk up front is the cheapest part of
 the whole job.
 
@@ -42,10 +42,19 @@ Ask only what changes the film. In order of weight:
    drafts rather than asking them to write it.
 4. **Length and format** — e.g. 15–20 s for a social post, 30–60 s for a launch film,
    a few minutes for a walkthrough; vertical for phones, landscape otherwise.
-5. **Look** — their brand, a built-in style, or a direction from a reference.
+5. **Look and references** — their brand colours and fonts, a built-in style, or a new
+   direction. Ask whether they have references (a film, an ad, a site whose feel they
+   want) and what they like about each; if they have none, offer to find three or four
+   for them to choose from. Offer two or three directions in words, each with its palette
+   and its source (see design.md), rather than asking "what colours?".
 6. **Medium** — real product screens, slides, a playful world, 3D, or a mix.
-7. **Sound** — music bed, effects only, narration, or silent with captions.
-8. **Constraints** — a deadline, who signs it off, and what to avoid: jargon, a
+7. **Sound** — silent with captions, a music bed, a few effects, a voice, or a mix. Ask
+   whether they have music or effects of their own; if not, offer to search licensed
+   libraries with them (editing.md, Sound). Nothing is added by default.
+8. **Material** — what they will provide and what you should find: logo, photos, the real
+   figures, screenshots, a character or model. For each missing piece, ask: "will you send
+   it, or shall I look for it?" 
+9. **Constraints** — a deadline, who signs it off, and what to avoid: jargon, a
    competitor's colours, unreleased features, customer names or real data on screen.
 
 Skip any question their message, their files or your research already answers, and say
@@ -85,7 +94,9 @@ One line     the sentence to remember
 Format       length, landscape / vertical / square
 Look         style, palette, type; the reference it borrows from
 Medium       slides / interface / world / 3D, and where each is used
-Sound        music, effects, narration
+Sound        none / music / effects / voice, and who provides each
+Direction    one sentence: the look and where it comes from (see design.md)
+Edit         cuts or transitions, and where the music turns (see editing.md)
 Beats        5–8 lines: seconds · what is on screen · the point it makes
 From you     what you still need from them (logo file, real figures, screenshots)
 Unsure       anything assumed or unconfirmed
@@ -97,3 +108,18 @@ else. If the purpose is not clear by then, rework the opening before sending.
 Then ask one question: build it as written, or change something? Done when the user
 approves it. Their changes go into the treatment, and the treatment goes into the beat
 sheet.
+
+## The style frame
+
+The treatment settles what the film says; the style frame settles how it looks, before
+the whole film is built in a look the user has not seen.
+
+Build one scene, the one that carries the most of the direction (usually the hero figure,
+the product moment or the title), in the chosen style with real words and real figures.
+Run `npm run shots -- <id>` and fix what the taste check and design.md find. Then show the
+user the image with the direction sentence under it, and ask: this look for the whole
+film, or change something? Offer the alternative directions from the treatment as one-line
+options.
+
+When the user is unsure between two directions, build the same scene in both and show
+them side by side. Done when the user approves one frame; every later scene matches it.

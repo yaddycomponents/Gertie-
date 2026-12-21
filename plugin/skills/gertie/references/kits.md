@@ -256,8 +256,11 @@ the mp4 at the same moments.
 { id: 'launch', dur: 8, sfx: [{ at: 1.2, name: 'coin' }, { at: 3, name: 'win', gain: 0.8 }], Component: Launch }
 ```
 
-`name` plays `public/sfx/<name>.wav`; `src` plays any file under `public/`. Shipped
-effects: `coin`, `jump`, `bump`, `reveal`, `win`, `tick`, `power`, `blip`. For a music bed,
+`name` plays `public/sfx/<name>.wav`; `src` plays any file under `public/`. The shipped
+effects (`coin`, `jump`, `bump`, `reveal`, `win`, `tick`, `power`, `blip`) are retro game
+sounds for the world kit. A film gets sound only when the user chose it in the treatment,
+and gets their own or licensed sounds found with them: see Sound in
+[editing.md](editing.md). For a music bed,
 set `music: { src: '/audio/bed.mp3', gain: 0.3, fade: 1.2 }` in `src/deck.js`. In the live
 deck, sound starts after the first click or key press, as browsers require.
 

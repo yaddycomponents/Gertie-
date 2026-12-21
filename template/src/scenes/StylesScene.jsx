@@ -45,7 +45,8 @@ export default function StylesScene() {
         <Diamond size={8} color={tokens.text.eyebrow} delay={0.3} />
       </div>
 
-      <div style={{
+      {/* A showcase of other styles' colours: not held to this style's taste check. */}
+      <div data-taste-skip style={{
         width: '56cqw', height: '31.5cqw', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1.5cqw',
         background: k.bg.primary, border: `2px solid ${k.border}`, borderRadius: k.radius * 2, boxShadow: `0 1.4cqw 4cqw ${tokens.skeleton.base}`, transition: fade,
       }}

@@ -28,6 +28,21 @@ counter is reported as a pass. Those scenes are judged by eye, every time.
 - **Colour meaning holds:** "before" and "after" are the same two colours in every scene.
 - **Arc:** reading only the headlines in order tells the story.
 
+## The taste check
+
+The report's `taste:` notes name the patterns in [design.md](design.md): too many loud
+colours, a multi-colour glow, frosted glass, wide-spaced or crushed type, faint text. Fix
+them first; they are the difference between a frame that looks designed and one that
+looks generated. Mark a part `data-taste-skip` only when the pattern is its subject (a
+palette swatch, a showcase of styles), and say so to the user.
+
+## Across the cut
+
+- **Scenes connect:** most changes are cuts, ideally on movement or on a matching shape
+  ([editing.md](editing.md)). Transitions repeat their meaning; none is used for variety.
+- **Lengths vary:** no three neighbouring scenes hold for the same time.
+- **Sound only if chosen:** no effect or music the treatment does not list.
+
 ## On each scene
 
 - **Finished:** nothing is missing or half-faded. A missing element means its animation ends
@@ -68,6 +83,11 @@ counter is reported as a pass. Those scenes are judged by eye, every time.
 | Scene looks empty | enlarge the figure, or merge it into the previous scene |
 | Scene looks crowded | split it in two, or cut rows — four to six is the ceiling |
 | Colours feel random | return every colour to a token and its meaning |
+| `taste:` too many loud colours | one accent; all figures one colour; rank by size ([design.md](design.md)) |
+| `taste:` multi-colour glow | one hue at low strength, or a flat ground |
+| `taste:` frosted-glass panel | a solid surface one step off the ground |
+| `taste:` wide-spaced or crushed text | natural spacing; spaced capitals only on one short label |
+| `taste:` text too faint | raise contrast with a token override, or cut the text |
 | Looks fine but feels generic | add the style's own devices from `styles.md` |
 | Pointer misses its target | shoot the click second, read the target's position off the image, convert it (× Surface width / 1920, then − (64, 60) inside an `AppShell`), correct the path |
 | Card or text cut off in a world | lower the block, shrink the card, or widen `view` |
