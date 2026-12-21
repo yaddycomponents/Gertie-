@@ -1,5 +1,11 @@
 # gertie
 
+## 0.2.5
+
+### Patch Changes
+
+- 0960475: The package now includes `CHANGELOG.md`, so what changed in each version is readable from npm and from `node_modules/gertie`.
+
 ## 0.2.4
 
 ### Patch Changes
