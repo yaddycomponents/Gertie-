@@ -25,7 +25,7 @@ export const tokens = {
     muted: '#6B6559',
     eyebrow: '#B3261E',
     onDark: '#F6F1E7',
-    onDarkMuted: 'rgba(246, 241, 231, 0.72)',
+    onDarkMuted: '#dbd6cd', // solid, tinted toward the card: never see-through text on colour
   },
   border: '#121212',
   line: '#CFC6B4',

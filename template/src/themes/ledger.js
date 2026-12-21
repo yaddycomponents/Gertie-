@@ -15,8 +15,8 @@ export const meta = {
 export const tokens = {
   bg: {
     primary: '#f4e7d6',
-    title: '#b8707f',
-    alt: '#668a85',
+    title: '#844a59',
+    alt: '#43625e',
     code: 'rgba(94, 59, 70, 0.06)',
   },
   text: {
@@ -24,7 +24,7 @@ export const tokens = {
     muted: '#825c68',
     eyebrow: '#8e5666',
     onDark: '#f6ead9',
-    onDarkMuted: 'rgba(246, 234, 217, 0.62)',
+    onDarkMuted: '#e5d2c6', // solid, tinted toward the card: never see-through text on colour
   },
   border: '#6b4a55',
   line: '#d8b9ab',

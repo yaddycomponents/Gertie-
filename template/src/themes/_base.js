@@ -93,10 +93,18 @@ export function defineTheme({
   }
   const title = card(accentCard)
   const alt = card(dark ? mix(paper, good, 0.32) : good)
+  // Quiet text on the cards: a solid colour tinted toward the card, as far as it stays
+  // readable on both cards. Never the light text at reduced opacity, which reads washed out.
+  let onDarkMuted = onDark
+  for (let k = 0.05; k <= 0.4; k += 0.05) {
+    const c = mix(onDark, title, k)
+    if (Math.min(contrast(c, title), contrast(c, alt)) < 4.5) break
+    onDarkMuted = c
+  }
 
   const derived = {
     bg: { primary: paper, title, alt, code: alpha(ink, 0.06) },
-    text: { primary: ink, muted: mix(ink, paper, 0.38), eyebrow: readable(accent), onDark, onDarkMuted: alpha(onDark, 0.68) },
+    text: { primary: ink, muted: mix(ink, paper, 0.38), eyebrow: readable(accent), onDark, onDarkMuted },
     border: mix(ink, paper, 0.3),
     line: mix(ink, paper, 0.84),
     radius,

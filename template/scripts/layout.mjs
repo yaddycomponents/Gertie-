@@ -66,6 +66,40 @@ export const findLayout = () => {
 
   const notes = []
 
+  // Any CSS colour resolved to sRGB by drawing it, and its saturation and lightness.
+  const paint = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+  const rgba = (css) => {
+    paint.clearRect(0, 0, 1, 1)
+    paint.fillStyle = '#000'
+    paint.fillStyle = css
+    paint.fillRect(0, 0, 1, 1)
+    const [r, g, b, a] = paint.getImageData(0, 0, 1, 1).data
+    return { r, g, b, a: a / 255 }
+  }
+  const sl = ({ r, g, b }) => {
+    const [x, y] = [Math.max(r, g, b) / 255, Math.min(r, g, b) / 255]
+    const l = (x + y) / 2
+    return { s: x === y ? 0 : (x - y) / (1 - Math.abs(2 * l - 1)), l }
+  }
+  const stage = getComputedStyle(document.querySelector('[data-scene]')).backgroundColor
+
+  // Grey or see-through text on a coloured ground: quiet text there takes the ground's hue.
+  const washed = []
+  for (const p of pieces) {
+    const under = rgba(p.solid ?? (p.ground ? 'transparent' : stage))
+    if (under.a < 0.9 || sl(under).s < 0.3 || sl(under).l < 0.12 || sl(under).l > 0.92) continue
+    const c = rgba(p.color)
+    const ink = sl(c)
+    const seeThrough = c.a < 0.85 && ink.l > 0.85
+    const grey = c.a > 0.85 && ink.s < 0.08 && ink.l > 0.2 && ink.l < 0.85
+    if (seeThrough || grey) washed.push(p.text)
+  }
+  if (washed.length) notes.push(`grey or see-through text on a coloured ground (use the ground's own hue): ${washed.slice(0, 2).map(quote).join(', ')}`)
+
+  // Too many large type sizes: a frame reads as one scale, three sizes or so.
+  const sizes = [...new Set(pieces.filter((p) => p.size >= 24).map((p) => Math.round(p.size / 2) * 2))]
+  if (sizes.length > 4) notes.push(`${sizes.length} different large type sizes (${sizes.sort((a, b) => b - a).map((x) => `${x}px`).join(', ')}): keep to the style's scale, about three per frame`)
+
   // Cut off: the glyphs reach past an ancestor that clips them.
   const cut = []
   for (const p of pieces) {

@@ -105,8 +105,9 @@ medium before writing your own. Then use:
 - [kits.md](references/kits.md) — the interface, world, 3D and sound kits, the scene
   clock, formats and assets;
 - [motion.md](references/motion.md) — pacing, holds and stagger;
-- [design.md](references/design.md) — colour, type, layout, numbers, and the generated look
-  to avoid;
+- [design.md](references/design.md) — hierarchy, colour, type, layout, numbers, and the
+  generated look to avoid; [craft.md](references/craft.md) for shades, depth, text over
+  pictures and recreated product screens;
 - [editing.md](references/editing.md) — cuts, transitions, structure and sound;
 - the chosen style's section in [styles.md](references/styles.md) — what makes it itself.
 

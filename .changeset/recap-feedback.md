@@ -13,3 +13,6 @@ Fixes from a real build of a year-in-review film.
 - `CountUp` takes `font` and `style`; `Kicker` takes `font`, `upper` and `track`; `MaskReveal` stops clipping once the headline has landed.
 - `npx gertie init` makes a git repository with a first commit.
 - Ledger's title, payoff, muted and sage colours, pills and feature subtitles reach readable contrast.
+- Design guide extended with hierarchy rules (grey first, weight and ink before size, three ink levels, self-explaining values), spacing from a scale with space between groups, line length and baselines, and colour on coloured grounds; new `references/craft.md` covers colour ramps, two-layer shadows and elevation, text over pictures, and recreated product screens.
+- `npm run shots` also reports grey or see-through text on a coloured ground, and more than four large type sizes in one frame.
+- Quiet text on title and payoff cards (`text.onDarkMuted`) is now a solid colour tinted toward the card in every style and in `gertie theme`; ledger's cards are deeper so their text reads.
