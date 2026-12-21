@@ -194,6 +194,22 @@ The next `npm run record` mixes each clip in at the start of its scene.
 | `references/motion.md` | pacing rules, a timing table, and a list of things tried and rejected |
 | `references/review.md` | how to read the screenshots and fix what fails |
 
+## Changes and releases
+
+What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
+
+A change that affects what ships (`cli.mjs`, `template/` or `plugin/`) comes with a
+changeset: run `npx changeset`, pick patch, minor or major, and write one or two sentences
+for the changelog. Commit the file it makes in `.changeset/` with the change.
+
+Releases then run themselves from `main`:
+
+1. Each push to `main` with changesets waiting opens or updates a **Release gertie** pull
+   request that bumps the version in `package.json` and the plugin, and writes the
+   changelog entry.
+2. Merging that pull request publishes the version to npm (with provenance, and no stored
+   token), tags `v<version>` and makes a GitHub release from the changelog entry.
+
 ## License
 
 MIT — see [LICENSE](LICENSE). Fonts load from Google Fonts under open licences. The sound

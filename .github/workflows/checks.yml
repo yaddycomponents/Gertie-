@@ -1,0 +1,31 @@
+# Runs on every pull request: the package checks, and a reminder when a change to what
+# ships has no changeset.
+name: Checks
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci
+      - uses: ./.github/actions/check-package
+
+      - name: Changeset present
+        if: ${{ !startsWith(github.head_ref, 'changeset-release/') }}
+        run: |
+          shipped=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" -- cli.mjs template plugin | head -1)
+          added=$(git diff --name-only --diff-filter=A "origin/${{ github.base_ref }}...HEAD" -- '.changeset/*.md' | grep -v README.md | head -1)
+          if [ -n "$shipped" ] && [ -z "$added" ]; then
+            echo "::warning::This changes what ships (cli.mjs, template/ or plugin/) but adds no changeset. Run 'npx changeset' to describe it for the changelog."
+          fi

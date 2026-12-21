@@ -1,66 +1,50 @@
-# Publishes the gertie package to npm when a version tag is pushed:
-#   bump "version" in package.json and plugin/.claude-plugin/plugin.json, commit, then
-#   git tag gertie--v0.2.4 && git push origin main gertie--v0.2.4
+# Releases with Changesets. On every push to main:
+#   - changesets waiting in .changeset/ → opens or updates a "Version Packages" pull request
+#     that bumps the version (package.json and plugin.json) and writes CHANGELOG.md;
+#   - that pull request merged (no changesets left, version not on npm yet) → checks the
+#     package, publishes it to npm, tags v<version> and makes a GitHub release from the
+#     changelog entry.
 #
-# No token is stored anywhere. npm trusts this workflow directly (trusted publishing):
-# GitHub hands the job a short-lived identity, npm checks it against the trusted
-# publisher set on the package's settings page, and the package gets a provenance badge.
+# No npm token is stored anywhere: npm trusts this workflow directly (trusted publishing,
+# set on the package's npm settings page for this file name and the `npm` environment),
+# and every version gets a signed provenance statement.
 name: Publish to npm
 
 on:
   push:
-    tags: ['gertie--v*']
+    branches: [main]
   workflow_dispatch:
 
+concurrency: ${{ github.workflow }}-${{ github.ref }}
+
 permissions:
-  contents: read
-  id-token: write # lets npm verify this run; nothing else can publish
+  contents: write # the version branch, tags and releases
+  pull-requests: write # the Version Packages pull request
+  id-token: write # lets npm verify this run
 
 jobs:
-  publish:
+  release:
     runs-on: ubuntu-latest
     environment: npm
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
-      # Node 24 ships an npm new enough for trusted publishing (11.5.1+). No registry-url:
-      # setup-node would write a token line that gets in the way of the trusted exchange.
-      - uses: actions/setup-node@v4
+      # No registry-url: setup-node would write a token line that gets in the way of
+      # the trusted exchange.
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
 
-      - name: Check the versions agree
-        run: |
-          pkg=$(node -p "require('./package.json').version")
-          plugin=$(node -p "require('./plugin/.claude-plugin/plugin.json').version")
-          echo "package.json $pkg · plugin.json $plugin · ref $GITHUB_REF_NAME"
-          [ "$pkg" = "$plugin" ] || { echo "::error::package.json and plugin.json versions differ"; exit 1; }
-          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "gertie--v$pkg" ]; then
-            echo "::error::tag $GITHUB_REF_NAME does not match version $pkg"; exit 1
-          fi
-          if npm view "gertie@$pkg" version >/dev/null 2>&1; then
-            echo "::error::gertie@$pkg is already on npm; bump the version"; exit 1
-          fi
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install -g npm@latest && npm ci
 
-      - name: Check the package
-        run: |
-          node cli.mjs --version
-          npm pack --dry-run 2>&1 | tee pack.txt
-          if grep -E "node_modules|\.env|tmdb|out/|dist/" pack.txt; then
-            echo "::error::the package would include files it must not"; exit 1
-          fi
+      - uses: ./.github/actions/check-package
 
-      - name: Make a starter project from the package
-        run: |
-          npm pack
-          mkdir -p "$RUNNER_TEMP/try" && cd "$RUNNER_TEMP/try"
-          npm install --no-save "$GITHUB_WORKSPACE"/gertie-*.tgz
-          npx gertie init film
-          test -f film/.claude/skills/gertie/SKILL.md
-          test -f film/.claude/skills/gertie/references/brief.md
-          test -f film/src/scenes/index.js
-
-      - name: Publish
-        run: |
-          npm install -g npm@latest
-          npm publish --access public
+      - uses: changesets/action@v2.2.0
+        with:
+          version-script: npm run release:version
+          publish-script: npm run release:publish
+          pr-title: Release gertie
+          commit-message: Release gertie

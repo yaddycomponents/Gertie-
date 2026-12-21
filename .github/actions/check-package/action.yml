@@ -1,0 +1,32 @@
+name: Check the package
+description: Versions agree, nothing stray in the tarball, and a starter project can be made from it.
+runs:
+  using: composite
+  steps:
+    - name: Versions agree
+      shell: bash
+      run: |
+        pkg=$(node -p "require('./package.json').version")
+        plugin=$(node -p "require('./plugin/.claude-plugin/plugin.json').version")
+        echo "package.json $pkg · plugin.json $plugin"
+        [ "$pkg" = "$plugin" ] || { echo "::error::package.json and plugin.json versions differ"; exit 1; }
+
+    - name: Nothing stray in the tarball
+      shell: bash
+      run: |
+        node cli.mjs --version
+        npm pack --dry-run 2>&1 | tee "$RUNNER_TEMP/pack.txt"
+        if grep -E "node_modules|\.env|tmdb|/out/|/dist/|\.changeset|\.github" "$RUNNER_TEMP/pack.txt"; then
+          echo "::error::the package would include files it must not"; exit 1
+        fi
+
+    - name: A starter project can be made from it
+      shell: bash
+      run: |
+        npm pack --pack-destination "$RUNNER_TEMP"
+        mkdir -p "$RUNNER_TEMP/try" && cd "$RUNNER_TEMP/try"
+        npm install --no-save "$RUNNER_TEMP"/gertie-*.tgz
+        npx gertie init film
+        test -f film/.claude/skills/gertie/SKILL.md
+        test -f film/.claude/skills/gertie/references/brief.md
+        test -f film/src/scenes/index.js
