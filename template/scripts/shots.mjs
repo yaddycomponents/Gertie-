@@ -12,7 +12,9 @@
 //
 // The report lists console errors and elements that overflow the frame. It cannot see
 // inside a <World> or a <Space>, which are meant to extend past the frame: check those
-// by eye.
+// by eye. It also runs the taste check (scripts/taste.mjs), which names the patterns
+// that make a frame look generated: too many loud colours, multi-colour glows, frosted
+// glass, wide-spaced or crushed type, and text too faint to read.
 //
 // Browser: npx playwright install chromium
 
@@ -22,6 +24,7 @@ import { spawnSync } from 'node:child_process'
 import { mkdirSync, readdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import ffmpegStatic from 'ffmpeg-static'
+import { findTaste } from './taste.mjs'
 
 const OUT = join('out', 'shots')
 const [only, timesArg] = process.argv.slice(2)
@@ -108,15 +111,17 @@ async function shoot(index) {
 
   const files = []
   const overflow = new Set()
+  const taste = new Set()
   for (const at of times ?? [Math.max(0.5, dur - 0.3)]) {
     await page.waitForTimeout(Math.max(0, began + at * 1000 - Date.now()))
     for (const text of await page.evaluate(findOverflow)) overflow.add(text)
+    for (const note of await page.evaluate(findTaste)) taste.add(note)
     const file = join(DIR, times ? `${name}@${at.toFixed(1).padStart(5, '0')}s.jpg` : `${name}.jpg`)
     await page.screenshot({ path: file, type: 'jpeg', quality: 85 })
     files.push(file)
   }
   await page.close()
-  return { files, overflow: [...overflow], errors }
+  return { files, overflow: [...overflow], errors, taste: [...taste] }
 }
 
 const indexes = only === undefined ? [...Array(count).keys()] : [chosen]
@@ -134,6 +139,7 @@ for (const r of results) {
   const notes = []
   if (r.overflow.length) notes.push(`overflows the frame: ${r.overflow.map((t) => `"${t}"`).join(', ')}`)
   if (r.errors.length) notes.push(`console errors: ${r.errors.slice(0, 2).join(' | ')}`)
+  for (const t of r.taste) notes.push(`taste: ${t}`)
   problems += notes.length
   shots += r.files.length
   console.log(`${notes.length ? '✗' : '✓'} ${r.files.join(', ')}${notes.length ? `  — ${notes.join('; ')}` : ''}`)
@@ -153,5 +159,5 @@ if (shots > 1 && ffmpegStatic) {
   if (ff.status === 0) console.log(`▸ contact sheet: ${sheet}`)
 }
 
-console.log(problems ? `\n${problems} problem(s) to fix.` : '\nEvery shot fits the frame with no console errors.')
+console.log(problems ? `\n${problems} problem(s) to fix.` : '\nEvery shot fits the frame, passes the taste check, and has no console errors.')
 process.exit(problems ? 1 : 0)

@@ -42,7 +42,8 @@ holds the catalogs, recipes and pacing rules. This file holds the code rules.
 - Keep text to a kicker, a headline and at most one supporting line.
 
 Register the scene in `src/scenes/index.js` as `{ id, bg, dur, Component }`, plus
-`sfx: [{ at, name }]` for sound. `dur` is the end of the last animation plus reading time:
+`sfx: [{ at, name }]` for sound when the user chose sound (the shipped effects are game
+sounds for the world kit, not a default). `dur` is the end of the last animation plus reading time:
 1.5 s for a headline, 2.5–4 s when there is a figure to take in. A scene fades and slides
 in over half a second; `cut: true` makes it cut in, for a scene that brings its own
 entrance or continues the previous picture. Import a scene that uses `kits/three` with
@@ -56,8 +57,10 @@ npm run shots                    # every scene → out/shots/sheet.jpg
 npm run shots -- <id> 1,3,5,8    # one scene at several seconds → out/shots/<id>/sheet.jpg
 ```
 
-A scene is done when the commands pass, the report shows no overflow or console errors,
-and the images show every element in place. The default shot is taken 0.3 s before `dur`
+A scene is done when the commands pass, the report shows no overflow, taste notes or
+console errors, and the images show every element in place. A `taste:` note names a
+pattern that makes a frame look generated; the fix for each is in the skill's
+`references/design.md`. The default shot is taken 0.3 s before `dur`
 runs out, so anything missing has an animation that ends too late. Parts that are meant to
 extend past the frame carry `data-bleed`, and the report skips everything inside them:
 check a level or a 3D scene by eye.

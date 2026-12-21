@@ -22,7 +22,7 @@ export const tokens = {
   text: {
     primary: '#5e3b46',
     muted: '#8a6470',
-    eyebrow: '#a86e7c',
+    eyebrow: '#8e5666',
     onDark: '#f6ead9',
     onDarkMuted: 'rgba(246, 234, 217, 0.62)',
   },
@@ -40,7 +40,7 @@ export const tokens = {
     beforeBar: '#c97a8a',
     beforeNum: '#a8536a',
     afterBar: '#8aa9a6',
-    afterNum: '#5b7d77',
+    afterNum: '#4a6b65',
     peach: '#e8b9a0',
     mint: '#cdd8c4',
   },

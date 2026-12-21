@@ -53,8 +53,9 @@ export function Plane({ depth = 1, blur = 0, opacity = 1, children, style }) {
   )
 }
 
-// The far wall: slow fields of the style's colours, a dot grid and a darker edge.
-export function Backdrop({ grid = true, depth = 0.25, colors = [tokens.text.eyebrow, tokens.data.afterBar, tokens.data.beforeBar] }) {
+// The far wall: slow fields of one colour, a dot grid and a darker edge. Pass a second
+// colour only when the film's palette has one: several hues at once read as generated.
+export function Backdrop({ grid = true, depth = 0.25, colors = [tokens.text.eyebrow] }) {
   const t = useTime()
   const spots = [[18, 24, 46], [82, 30, 40], [58, 86, 52]]
   return (
@@ -82,7 +83,7 @@ export function Backdrop({ grid = true, depth = 0.25, colors = [tokens.text.eyeb
 // The near plane: a few large, soft discs drifting past the edges of the frame, like
 // lights out of focus in front of the lens. They overlap the corners of the subject,
 // which is what makes it sit behind them.
-export function Bokeh({ n = 6, depth = 1.7, opacity = 0.55, colors = [tokens.text.eyebrow, tokens.data.afterBar, tokens.data.beforeBar] }) {
+export function Bokeh({ n = 6, depth = 1.7, opacity = 0.55, colors = [tokens.text.eyebrow] }) {
   const t = useTime()
   return (
     <Plane depth={depth} style={{ pointerEvents: 'none' }}>

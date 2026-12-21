@@ -13,7 +13,7 @@ Work through the steps in order. Each ends on a check; move on when the check pa
 
 Steps 1–3 are a conversation: no project, file or code exists until the user has approved
 the treatment, even when the folder is already a fresh starter project. The exception is
-a change to a film the user has already made (fix a scene, restyle, re-record): go straight to step 4's project and the step the change needs. If the
+a change to a film the user has already made (fix a scene, restyle, re-record): go straight to the project (step 4) and the step the change needs. If the
 user says to skip the questions, state your assumptions in a few lines and carry on.
 
 ## 1. Talk first
@@ -47,9 +47,12 @@ Choose:
   world makes a recap playful; 3D gives one moment weight. Most films are mostly one
   medium with one or two scenes of another.
 
-Write them into the treatment in [brief.md](references/brief.md): purpose, audience, one
-line, format, look, medium, sound, five to eight beats, what you still need, what is
-unconfirmed. Describe the first three seconds; the purpose lands there.
+Write the **direction**: one sentence naming the look and where it comes from, the
+subject's own world or a reference the user chose ([design.md](references/design.md)). Then
+write the treatment in [brief.md](references/brief.md): purpose, audience, one line,
+format, direction, edit, medium, sound, five to eight beats, what you still need, what is
+unconfirmed. Describe the first three seconds; the purpose lands there. Sound is in the
+film only if the user chose it.
 
 Done when the user approves the treatment. Their changes go back into it before you build.
 
@@ -67,7 +70,16 @@ cd <folder> && npm install && npx playwright install chromium
 
 Done when `npm run build` passes.
 
-## 5. Write the beat sheet
+## 5. Show a style frame
+
+Before building the film, build its one most characteristic scene in the chosen style,
+with real words and figures, shoot it, fix what the taste check finds, and show it to the
+user with the direction sentence ([brief.md](references/brief.md), "The style frame").
+Set the style file until the frame is right; every later scene inherits it.
+
+Done when the user approves the frame.
+
+## 6. Write the beat sheet
 
 Expand the treatment's beats into scenes: `id`, medium, the one point it makes, seconds. Slide
 archetypes and timings are in [scenes.md](references/scenes.md).
@@ -81,7 +93,7 @@ archetypes and timings are in [scenes.md](references/scenes.md).
 Show the beat sheet to the user when it departs from the treatment or the film runs past
 about eight scenes. Done when every scene has one point and every number has a source.
 
-## 6. Build
+## 7. Build
 
 Follow the project's `AGENTS.md` for the code rules, and read the example scene for the
 medium before writing your own. Then use:
@@ -90,6 +102,9 @@ medium before writing your own. Then use:
 - [kits.md](references/kits.md) — the interface, world, 3D and sound kits, the scene
   clock, formats and assets;
 - [motion.md](references/motion.md) — pacing, holds and stagger;
+- [design.md](references/design.md) — colour, type, layout, numbers, and the generated look
+  to avoid;
+- [editing.md](references/editing.md) — cuts, transitions, structure and sound;
 - the chosen style's section in [styles.md](references/styles.md) — what makes it itself.
 
 Replace the starter scenes with the user's film: `src/scenes/index.js` lists only their
@@ -101,21 +116,23 @@ its own layer first — a token in the style file, a preset in `src/motion.js`, 
 
 Done when `npm run lint` and `npm run build` pass.
 
-## 7. Look, then fix
+## 8. Look, then fix
 
 ```bash
 npm run shots                    # every scene, just before its time runs out → out/shots/sheet.jpg
 npm run shots -- <id> 1,3,5,8    # one scene at several seconds → out/shots/<id>/sheet.jpg
 ```
 
-Open the sheets and each image that looks off, and judge them against
-[review.md](references/review.md). Fix what fails and shoot again. Every interface, level
+The report includes the taste check: too many loud colours, multi-colour glows, frosted
+glass, wide-spaced or crushed type, faint text. Fix each note as
+[design.md](references/design.md) says. Then open the sheets and each image that looks off,
+and judge them against [review.md](references/review.md). Fix what fails and shoot again. Every interface, level
 and 3D scene gets a filmstrip: the report cannot see inside them.
 
 Done when the command reports no problems **and** every scene passes the review list by
 eye. A clean report with an unread sheet is not done.
 
-## 8. Export
+## 9. Export
 
 ```bash
 npm run record        # → deck.mp4 at the deck's format, with its sound
@@ -127,4 +144,5 @@ handing over.
 
 Tell the user the file path, the running time, the style, and any asset whose licence asks
 for credit. Say what you could not check: you have not heard the sound or watched it move.
-Narration is optional: see Sound in [kits.md](references/kits.md).
+Sound, music and narration are optional and only in the film when the user chose them:
+see [editing.md](references/editing.md) and Sound in [kits.md](references/kits.md).

@@ -6,6 +6,7 @@
 
 import { motion } from 'framer-motion'
 import { tokens } from '../theme'
+import { contrast } from '../themes/_base.js'
 import { fadeIn, fadeUp, popIn } from '../motion'
 import { useTime, span, track, clamp, easing } from '../engine/clock'
 
@@ -29,12 +30,18 @@ export function Bar({ w = '60%', h = 8, style }) {
   return <span style={{ display: 'block', width: w, height: h, borderRadius: 99, background: tokens.skeleton.base, flex: 'none', ...style }} />
 }
 
+// Of the page and the text colour, whichever reads better on a filled background.
+const hex = (c) => typeof c === 'string' && /^#[0-9a-f]{3,6}$/i.test(c)
+const readableOn = (fill) => (hex(fill) && hex(tokens.bg.primary) && hex(tokens.text.primary)
+  && contrast(tokens.bg.primary, fill) > contrast(tokens.text.primary, fill) ? tokens.bg.primary : tokens.text.primary)
+
 export function Avatar({ initials, size = 44, tone = 'peach' }) {
+  const fill = initials ? tokens.data[tone] : tokens.skeleton.base
   return (
     <span style={{
       width: size, height: size, borderRadius: '50%', flex: 'none', display: 'grid', placeItems: 'center',
-      background: initials ? tokens.data[tone] : tokens.skeleton.base,
-      color: tokens.text.primary, fontFamily: tokens.font.body, fontWeight: 600, fontSize: size * 0.36,
+      background: fill,
+      color: readableOn(fill), fontFamily: tokens.font.body, fontWeight: 600, fontSize: size * 0.36,
     }}
     >
       {initials}
