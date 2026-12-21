@@ -25,6 +25,9 @@ const SpaceScene = lazy(loadSpace)
 //   bg   — tokens.bg.primary (page) · tokens.bg.title (contrast) · tokens.bg.alt (payoff)
 //   dur  — seconds on screen during autoplay
 //   sfx  — optional sound cues: [{ at: seconds, name: 'coin' }] plays public/sfx/coin.wav
+//   transition — 'fade' (default), 'cut' (or cut: true) or 'wipe'
+//   ground — a name from tokens.grounds, instead of bg, for a film that changes colour
+//            every scene; the scene reads it with useGround() from engine/ground
 export const scenes = [
   { id: 'title', bg: tokens.bg.title, dur: 6, Component: TitleScene },
 

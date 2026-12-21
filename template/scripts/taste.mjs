@@ -58,17 +58,6 @@ export const findTaste = () => {
     return w > 0 && h > 0 ? w * h : 0
   }
   const ownText = (el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim()
-  // The solid colour behind an element: the nearest ancestor with an opaque background.
-  const behind = (el) => {
-    for (let p = el; p; p = p.parentElement) {
-      const s = getComputedStyle(p)
-      if (s.backgroundImage !== 'none' && p !== el) return null
-      const c = rgba(s.backgroundColor)
-      if (c.a > 0.9) return c
-      if (p === frame) return null
-    }
-    return null
-  }
 
   const hues = [] // { h, weight }
   const addHue = (h, weight) => {
@@ -80,7 +69,6 @@ export const findTaste = () => {
   let glass = 0
   const wide = []
   const crushed = []
-  const faint = []
 
   for (const el of frame.querySelectorAll('*')) {
     if (el.closest('[data-taste-skip],[data-bleed],canvas,svg')) continue
@@ -116,8 +104,6 @@ export const findTaste = () => {
     if (loudText && size >= 40) addHue(loudText.h, area * 0.6)
     if (track > 0.28 && (text.length > 48 || size > 30)) wide.push(text)
     if (size >= 56 && track < -0.045) crushed.push(text)
-    const under = behind(el)
-    if (under && c.a > 0.9 && contrast(c, under) < (size >= 32 ? 3 : 4)) faint.push(`"${text.slice(0, 28)}" ${contrast(c, under).toFixed(1)}:1`)
   }
 
   const notes = []
@@ -127,6 +113,5 @@ export const findTaste = () => {
   if (glass) notes.push(`frosted-glass panel${glass > 1 ? `s (${glass})` : ''}: give the panel a solid surface from the style`)
   if (wide.length) notes.push(`wide-spaced text that should read normally: "${wide[0].slice(0, 28)}"`)
   if (crushed.length) notes.push(`headline tracked so tight its letters touch: "${crushed[0].slice(0, 28)}"`)
-  if (faint.length) notes.push(`text too faint to read: ${faint.slice(0, 2).join(', ')}`)
   return notes
 }

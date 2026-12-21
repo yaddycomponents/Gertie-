@@ -15,16 +15,16 @@ export const meta = {
 export const tokens = {
   bg: {
     primary: '#f4e7d6',
-    title: '#d98c9a',
-    alt: '#8aa9a6',
+    title: '#844a59',
+    alt: '#43625e',
     code: 'rgba(94, 59, 70, 0.06)',
   },
   text: {
     primary: '#5e3b46',
-    muted: '#8a6470',
+    muted: '#825c68',
     eyebrow: '#8e5666',
     onDark: '#f6ead9',
-    onDarkMuted: 'rgba(246, 234, 217, 0.62)',
+    onDarkMuted: '#e5d2c6', // solid, tinted toward the card: never see-through text on colour
   },
   border: '#6b4a55',
   line: '#d8b9ab',
@@ -40,7 +40,7 @@ export const tokens = {
     beforeBar: '#c97a8a',
     beforeNum: '#a8536a',
     afterBar: '#8aa9a6',
-    afterNum: '#4a6b65',
+    afterNum: '#425f5a',
     peach: '#e8b9a0',
     mint: '#cdd8c4',
   },

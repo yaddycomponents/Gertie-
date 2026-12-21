@@ -41,6 +41,8 @@ palette swatch, a showcase of styles), and say so to the user.
 - **Scenes connect:** most changes are cuts, ideally on movement or on a matching shape
   ([editing.md](editing.md)). Transitions repeat their meaning; none is used for variety.
 - **Lengths vary:** no three neighbouring scenes hold for the same time.
+- **Layouts vary:** no two neighbouring scenes share a layout (two centred big numbers in a
+  row, two lists in a row).
 - **Sound only if chosen:** no effect or music the treatment does not list.
 
 ## On each scene

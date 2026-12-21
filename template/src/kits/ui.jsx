@@ -287,7 +287,7 @@ export function Feature({ title, sub, onAt, on, delay = 0 }) {
     >
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 17, fontWeight: 600 }}>{title}</div>
-        <div style={{ fontSize: 14, color: tokens.text.muted, marginTop: 3 }}>{sub}</div>
+        <div style={{ fontSize: 14, color: tokens.text.primary, opacity: 0.85, marginTop: 3 }}>{sub}</div>
       </div>
       <Toggle onAt={onAt} on={on} />
     </motion.div>
@@ -298,7 +298,7 @@ export function Feature({ title, sub, onAt, on, delay = 0 }) {
 export function Pill({ children, tone = 'good', delay = 0, style }) {
   const [, ink, fill] = TONE[tone]
   return (
-    <motion.span {...popIn({ delay })} style={{ ...mono, fontSize: 11, flex: 'none', padding: '5px 11px', borderRadius: 99, color: ink, background: fill, border: `1px solid ${ink}`, ...style }}>
+    <motion.span {...popIn({ delay })} style={{ ...mono, fontSize: 11, flex: 'none', padding: '5px 11px', borderRadius: 99, color: ink, background: `color-mix(in srgb, ${fill} 30%, transparent)`, border: `1px solid ${ink}`, ...style }}>
       {children}
     </motion.span>
   )

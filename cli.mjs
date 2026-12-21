@@ -9,6 +9,7 @@
 
 import { cp, mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -69,7 +70,15 @@ async function init(target, styleId) {
 
   await installSkill(dir)
 
-  console.log(`✓ Created ${target} in the "${style}" style.
+  // Version history from the first minute, so an earlier pass of the film can be brought
+  // back. Skipped when git is missing or the folder already sits inside a repository.
+  const git = (...args) => spawnSync('git', args, { cwd: dir, stdio: 'ignore' })
+  const inside = git('rev-parse', '--is-inside-work-tree').status === 0
+  const versioned = !inside && git('init', '-q').status === 0
+    && git('add', '-A').status === 0
+    && git('-c', 'user.name=gertie', '-c', 'user.email=gertie@localhost', 'commit', '-q', '-m', 'Start from the Gertie starter').status === 0
+
+  console.log(`✓ Created ${target} in the "${style}" style${versioned ? ', with a git repository' : ''}.
 
   cd ${target}
   npm install
