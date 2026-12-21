@@ -54,6 +54,16 @@ claude plugin marketplace add yaddycomponents/Gertie-
 claude plugin install gertie@gertie
 ```
 
+Or from inside a Claude Code session:
+
+```
+/plugin marketplace add yaddycomponents/Gertie-
+/plugin install gertie@gertie
+```
+
+Then ask for what you want: *"Make a 40-second launch film for our app."* Update later
+with `claude plugin update gertie@gertie`.
+
 ## Styles
 
 ```bash
