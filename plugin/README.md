@@ -37,6 +37,20 @@ guidance on deck types, styles, scene recipes, motion and review.
 - Nothing else. The plugin is instructions only: it has no hooks, agents or servers and
   collects no data. Projects it creates live on your machine.
 
+## What it connects to
+
+The plugin itself sends nothing anywhere. The video project it creates runs on your
+machine and contacts:
+
+- the **npm registry**, to fetch the starter and its packages;
+- **Google Fonts**, for the typefaces the styles use;
+- the **Playwright download host**, once, for the browser that takes screenshots and
+  records the video;
+- **ElevenLabs**, only if you run the optional narration step with your own key, which
+  sends the narration lines you wrote.
+
+Details: [PRIVACY.md](PRIVACY.md).
+
 ## More
 
 Source, the starter, and the full guide: https://github.com/yaddycomponents/Gertie-
