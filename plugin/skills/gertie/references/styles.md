@@ -10,11 +10,17 @@ line restyles the whole deck. `npx gertie styles` lists them.
 | `slate` | dark editor, pastel ink, monospace | the subject is code or engineering work |
 | `neon` | cyan line work glowing on black, one orange accent | you are explaining how a system works |
 | `broadsheet` | newsprint, black ink, yellow highlighter, one red mark | a speaker is arguing a case live |
-| `recap` | deep violet, wide display type, yellow numbers | it should be shared and smiled at |
+| `recap` | deep violet, wide display type, yellow numbers: an older, louder recap look | it should be shared and smiled at, and the user wants that loud look |
 | `storybook` | navy and candle gold, engraved capitals | the deck tells a tale or opens a keynote |
 
 Every style shares one rule: **one accent per scene.** The loud colour marks the single
 thing that matters in the frame; if two regions compete for it, one is wrong.
+
+It has a sibling in story-style films, where every scene has its own ground: **one accent
+per card.** Everything on a card is the ground, the text colour, and one accent chosen for
+that ground (lime on deep green, pink on wine). The next card may use another ground and
+another accent; one card never uses two. "One loud element" is about attention; "one
+accent per card" is about the palette. A good recap obeys both.
 
 Each section below says what makes the style itself beyond its tokens. Build these devices
 when the deck calls for them; they are what separates a styled deck from a recoloured one.
@@ -107,6 +113,14 @@ when the deck calls for them; they are what separates a styled deck from a recol
 - **Build your own identity.** Borrow the structure of a recap, not another brand's look,
   layouts or music.
 
+### Grounds: the current recap look
+
+Recaps now change ground every scene rather than holding one page colour: a deep tinted
+ground (wine, forest, ink blue, near-black), one accent per card, soft liquid edges or
+swirls behind shapes (never behind text), and grain over everything. Build it with
+`grounds` in the style file and `ground: '<name>'` on each scene (kits.md, "Grounds"), so
+the palette lives in one file and a new style recolours every scene.
+
 ## storybook
 
 - **Foil lettering:** headlines take a gold gradient clipped to the text
@@ -121,6 +135,24 @@ when the deck calls for them; they are what separates a styled deck from a recol
   idles with a slow bob, and reacts on the beats that matter.
 - **Invent the world.** Use your own names, houses and creatures rather than an existing
   story's.
+
+## Fonts the user asks for by name
+
+Many brand faces cannot be served from Google Fonts. Use an open family with the same
+character, and say which one you used:
+
+| They ask for | Use |
+|---|---|
+| a wide or extended display face | Archivo at `wdth` 110–125, or Anybody up to 150 |
+| a condensed display face | Archivo at `wdth` 62–75, or Roboto Flex down to 25 |
+| a geometric sans (the Circular or Gotham family of looks) | Archivo at `wdth` 100, or Montserrat |
+| Apple's system face (SF Pro) | Inter, or Inter Tight for display |
+| a grotesque with width options | Mona Sans (`wdth` 75–125) |
+
+Request the width axis in the font URL (for example
+`family=Archivo:wdth,wght@62..125,100..900`) and set it with `font-stretch` or
+`font-variation-settings: 'wdth' 120`. **Never fake a width** by scaling or squeezing a font
+that has no width axis: the strokes distort and it reads as broken.
 
 ## Your own style
 

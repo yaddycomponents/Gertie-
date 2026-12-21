@@ -73,6 +73,21 @@ it is not plain slides ([kits.md](kits.md)), a usual length and the styles that 
   frame. Frame numbers so they land: a rate ("one every N minutes"), a share ("% of all"),
   a playful unit, "more than every previous year combined". Tease the work, never the
   people. Every card should survive as a standalone screenshot.
+- **Devices.** The arc alone produces twelve identical cards. Give each beat its own
+  device, and never put two scenes with the same layout next to each other:
+  - **data as texture:** one tile per item rains into a grid while a counter counts what
+    landed (the volume beat);
+  - **guess first:** a quiz with three decoys, a short countdown, then the reveal;
+  - **race:** two lanes on a time-lapse clock, the leader changing once;
+  - **reflowing list:** bars sized by value that re-sort as the period advances; a label
+    too wide for its bar folds onto two lines instead of shrinking;
+  - **trading card:** the number-one item as a collectible card, tilted in a camera move,
+    with a sheen passing over it;
+  - **lyric:** a quote landing word by word on the beat;
+  - **club:** "which one are you", the team sorted into three or four named groups;
+  - **one big number:** the year's headline figure alone, counting up, with its comparison.
+- **Grounds.** Current recaps change the ground colour every scene and keep one accent per
+  card on it (see "Grounds" in styles.md). Ask for the edition the user means (brief.md).
 
 ## Level film
 

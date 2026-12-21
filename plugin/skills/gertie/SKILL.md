@@ -18,7 +18,8 @@ user says to skip the questions, state your assumptions in a few lines and carry
 
 ## 1. Talk first
 
-Get the idea in the user's words, play it back in two sentences, and collect what they
+Keep every message short ([brief.md](references/brief.md), "How to talk"). Get the idea
+in the user's words, play it back in one sentence, and collect what they
 already have: product links or screenshots, brand files, facts, assets, references. Then
 ask what their request leaves open, in rounds of at most four questions with options and a
 recommendation. What to ask, and in what order, is in [brief.md](references/brief.md).
@@ -70,14 +71,16 @@ cd <folder> && npm install && npx playwright install chromium
 
 Done when `npm run build` passes.
 
-## 5. Show a style frame
+## 5. Run a look test
 
-Before building the film, build its one most characteristic scene in the chosen style,
-with real words and figures, shoot it, fix what the taste check finds, and show it to the
-user with the direction sentence ([brief.md](references/brief.md), "The style frame").
-Set the style file until the frame is right; every later scene inherits it.
+Before building the film, build its two most different beats (usually a big number and a
+list) with real words and figures: in the look the reference fixes, or in two or three
+candidate looks when it is open. Shoot them, fix what the taste check finds, and show the
+user the sheet ([brief.md](references/brief.md), "The look test"). Set the style file until
+the chosen look is right; every later scene inherits it.
 
-Done when the user approves the frame.
+Done when the user picks a look. Show an image at every later decision point too
+([brief.md](references/brief.md), "Showing work").
 
 ## 6. Write the beat sheet
 

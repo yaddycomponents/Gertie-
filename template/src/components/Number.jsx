@@ -11,6 +11,9 @@ export default function CountUp({
   prefix = '',
   suffix = '',
   formatter,
+  // The count is set in the style's mono face unless a scene asks for another font.
+  font = tokens.font.mono,
+  style,
 }) {
   const [val, setVal] = useState(from)
 
@@ -25,7 +28,7 @@ export default function CountUp({
   }, [to, from, duration, delay])
 
   return (
-    <span style={{ fontFamily: tokens.font.mono, fontVariantNumeric: 'tabular-nums' }}>
+    <span style={{ fontFamily: font, fontVariantNumeric: 'tabular-nums', ...style }}>
       {prefix}
       {formatter
         ? formatter(val)

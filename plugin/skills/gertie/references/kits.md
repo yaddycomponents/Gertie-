@@ -247,6 +247,43 @@ camera move, the same chart. Give `before` at least 1.5 s first, keep the framin
 identical on both sides, and hold `after` for 2 s or more. This is the strongest shot in
 a film about a change: give it the most time.
 
+## Transitions and grounds
+
+```js
+{ id: 'speed', ground: 'forest', transition: 'wipe', dur: 6, Component: SpeedScene }
+```
+
+- `transition`: `'cut'` (or `cut: true`), `'fade'` (default) or `'wipe'`. A wipe sweeps a
+  band of the next scene's ground across the frame and swaps the scene under it.
+- `ground`: a name from `tokens.grounds` in the style file, each `{ bg, accent, ink? }`.
+  The stage takes its background from it, and `useGround()` (from `src/engine/ground`)
+  gives the scene its `bg`, `accent` and `ink`. Use these roles in scenes, never colour
+  names, so changing the style file restyles every scene.
+
+## Recap kit
+
+`src/kits/recap.jsx`, for year-in-review and story films. Every part runs on the scene
+clock and takes its colours from the scene's ground.
+
+| Part | What it is |
+|---|---|
+| `Grain` | film grain over the frame, 0.04–0.08 opacity; hides banding after compression |
+| `Swirl` | a liquid shape in the accent's hue, drifting; behind shapes, never behind words |
+| `BigNum` | a count-up whose width never changes (the final value reserves its space); `glow` for a soft halo |
+| `Sticker` | a stamp that lands on its beat; place it beside the number it annotates, not over it |
+| `Confetti` | a burst for the payoff |
+| `BarList` | bars sized by value, first in the accent; long labels fold onto two lines |
+| `TradingCard` | the number-one item as a card with a passing sheen; tilt it inside a `Camera` move |
+
+```jsx
+<Surface width={1920}>
+  <Swirl x={1550} y={260} size={1000} />
+  <BigNum to={212} at={0.3} size={380} glow />
+  <Sticker at={1.6}>2.4×</Sticker>
+  <Grain />
+</Surface>
+```
+
 ## Sound
 
 A scene entry may list cues; the live deck plays them and `npm run record` mixes them into

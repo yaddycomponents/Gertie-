@@ -32,8 +32,9 @@ all film long.
 | Hold on a colour field, then reveal | pause, here is the point | the one payoff of the film |
 | Cross-fade | time passing, softly | rarely, between two calm scenes |
 
-The default swap in Gertie is a short fade and slide; that is fine for a live deck and
-too soft for most films. Avoid spins, flips, page curls, glitch effects and a different
+Set it per scene with `transition: 'cut' | 'fade' | 'wipe'` (kits.md, "Transitions and
+grounds"). The default fade-and-slide suits a live deck and is too soft for most films:
+cut by default, and wipe between chapters. Avoid spins, flips, page curls, glitch effects and a different
 transition per scene: each one draws attention to the edit instead of the story.
 
 ## Structure

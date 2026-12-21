@@ -15,13 +15,13 @@ export const meta = {
 export const tokens = {
   bg: {
     primary: '#f4e7d6',
-    title: '#d98c9a',
-    alt: '#8aa9a6',
+    title: '#b8707f',
+    alt: '#668a85',
     code: 'rgba(94, 59, 70, 0.06)',
   },
   text: {
     primary: '#5e3b46',
-    muted: '#8a6470',
+    muted: '#825c68',
     eyebrow: '#8e5666',
     onDark: '#f6ead9',
     onDarkMuted: 'rgba(246, 234, 217, 0.62)',
@@ -40,7 +40,7 @@ export const tokens = {
     beforeBar: '#c97a8a',
     beforeNum: '#a8536a',
     afterBar: '#8aa9a6',
-    afterNum: '#4a6b65',
+    afterNum: '#425f5a',
     peach: '#e8b9a0',
     mint: '#cdd8c4',
   },

@@ -43,8 +43,9 @@ Open the folder in Claude Code and ask:
 > Make a 60-second deck about our Q3 launch. Here are the numbers: …
 
 Claude talks it through before building: it asks a few questions with suggested answers,
-looks at your product and at reference films, shows a one-screen treatment, and then one
-finished sample frame for you to approve before it builds the rest. Say "skip the questions" to go straight to building.
+looks at your product and at reference films, shows a one-screen treatment, and then a
+look test (two finished scenes, in one or more candidate looks) for you to pick from before
+it builds the rest. Say "skip the questions" to go straight to building.
 
 The skill is already in the project at `.claude/skills/gertie/`, so there is nothing more to
 install. Other agents pick up the conventions from `AGENTS.md`.
@@ -140,7 +141,7 @@ and with art side by side. Use what you own or what is openly licensed.
 2. **Presets — `src/motion.js`.** Entrance animations (`fadeUp`, `maskReveal`, `popIn`,
    `growX`, `drawIn`, `flash`, …) as functions you spread onto a `motion.*` element.
 3. **Parts — `src/components/` and `src/kits/`.** Slide pieces, and the interface, world,
-   3D and depth kits.
+   3D, depth and recap kits.
 4. **Scenes — `src/scenes/*.jsx`.** Arrange the parts. `src/scenes/index.js` lists them in
    play order, each with a duration and optional sound cues.
 
@@ -185,7 +186,7 @@ The next `npm run record` mixes each clip in at the start of its scene.
 
 | File | Holds |
 |---|---|
-| `SKILL.md` | the nine steps: talk, research, treatment, project, style frame, beat sheet, build, look and fix, export |
+| `SKILL.md` | the nine steps: talk, research, treatment, project, look test, beat sheet, build, look and fix, export |
 | `references/brief.md` | the conversation before any code: what to ask, what to research, the treatment the user approves |
 | `references/design.md` | colour, type, layout and numbers, and the generated look to avoid |
 | `references/editing.md` | cuts, transitions, structure, and sound only when chosen |

@@ -73,8 +73,21 @@ after any style change.
 
 ## Things the code does not say
 
-- Scene transitions are enter-only. `Stage` swaps scenes by `key` with no `AnimatePresence`,
-  so the `exit` values on presets never play.
+- A scene arrives by `transition`: `'fade'` (default), `'cut'` (also `cut: true`) or
+  `'wipe'`, a band of the next scene's ground that covers the frame for its first half.
+  Nothing animates out: `Stage` swaps scenes by `key` with no `AnimatePresence`, so the
+  `exit` values on presets never play. A cut or wipe changes the background at once; only
+  the fade blends it. In autoplay a wipe starts early, so the film keeps its length.
+- **Grounds.** A film that changes colour every scene lists `grounds` in the style
+  (`overrides: { grounds: { wine: { bg, accent }, … } }`), names one per scene
+  (`{ id, ground: 'wine', … }`), and reads it with `useGround()` from `engine/ground`.
+  Scenes use the roles (`ground.bg`, `ground.accent`, `ground.ink`), never colour names,
+  so a new style file restyles the film without touching a scene.
+- **Beat times in one file.** Scene files may export only components (lint enforces it).
+  Keep a film's beat times, durations and `sfx` cues in `src/scenes/<film>/timing.js`,
+  imported by the scenes and by `index.js`, so picture and sound stay in step.
+- `npx gertie init` makes the project a git repository. Commit at each approved step (the
+  treatment, the look test, the built film, the recording) so an earlier pass can come back.
 - `record.mjs` captures in real time, because Framer Motion's fades run on the compositor
   and cannot be stepped. A recording takes as long as the film. Sound is mixed in afterwards
   from the scenes' `sfx` cues and `deck.music`; the live deck only makes sound after a click.
@@ -86,6 +99,12 @@ after any style change.
   fonts without failing, so a sheet in the wrong typeface means the fonts did not load.
 - `src/narration.json` feeds `npm run narrate`, which writes `out/vo/NN-<id>.mp3`; the
   recorder mixes those clips in when they exist.
+- `npm run shots` checks layout and taste as well as overflow: text cut off by its box,
+  text over text, one-word headline endings, contrast against the actual pixels, loud
+  colour overload, glows, glass and type spacing. Mark decoration meant to run past the
+  frame `data-bleed`, text meant to sit on other text `data-overlay`, and a showcase whose
+  subject is the pattern `data-taste-skip`. Scenes on the scene clock also get a
+  mid-motion filmstrip in `out/shots/<id>/`.
 - The starter scenes are a tour of what the base can do, with invented numbers. A finished
   film lists only its own scenes, with the user's real figures; where a figure is unknown,
   ask for it.

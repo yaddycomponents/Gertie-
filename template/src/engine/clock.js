@@ -10,7 +10,7 @@ let origin = performance.now()
 let frozen = null
 
 export const sceneTime = () => frozen ?? (performance.now() - origin) / 1000
-export const resetClock = () => { origin = performance.now() }
+export const resetClock = () => { origin = performance.now(); window.__gertieClock = false }
 // ?t=3.2 freezes every clock-driven scene at that moment.
 export const freezeClock = (t) => { frozen = t }
 
@@ -18,6 +18,8 @@ export const freezeClock = (t) => { frozen = t }
 export function useTime() {
   const [t, setT] = useState(sceneTime)
   useEffect(() => {
+    // Tells the screenshot tool this scene moves on the clock, so it shoots a filmstrip.
+    window.__gertieClock = true
     let raf = requestAnimationFrame(function tick() {
       setT(sceneTime())
       raf = requestAnimationFrame(tick)

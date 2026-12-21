@@ -14,7 +14,13 @@
 // inside a <World> or a <Space>, which are meant to extend past the frame: check those
 // by eye. It also runs the taste check (scripts/taste.mjs), which names the patterns
 // that make a frame look generated: too many loud colours, multi-colour glows, frosted
-// glass, wide-spaced or crushed type, and text too faint to read.
+// glass, wide-spaced or crushed type; and the layout check (scripts/layout.mjs), which
+// names text cut off by its box, text drawn over text, one-word headline endings, and
+// text too faint to read against the pixels actually behind it.
+//
+// A scene that runs on the scene clock (useTime) only shows its bugs mid-motion, so a
+// whole-deck run also shoots it at a quarter, half and three quarters of its time, into
+// out/shots/<id>/ with its own sheet.
 //
 // Browser: npx playwright install chromium
 
@@ -25,6 +31,8 @@ import { mkdirSync, readdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import ffmpegStatic from 'ffmpeg-static'
 import { findTaste } from './taste.mjs'
+import { findLayout } from './layout.mjs'
+import { readPng, faintText } from './pixels.mjs'
 
 const OUT = join('out', 'shots')
 const [only, timesArg] = process.argv.slice(2)
@@ -80,6 +88,8 @@ const findOverflow = () => {
   const scene = document.querySelector('[data-frame]').firstElementChild.getBoundingClientRect()
   if (Math.abs(scene.left) > 1 || Math.abs(scene.top) > 1) return []
   const out = (r) => r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1
+  // Something invisible (waiting at opacity 0 for its entrance) cannot stick out.
+  const seen = (el) => { for (let p = el; p && !p.hasAttribute('data-frame'); p = p.parentElement) if (Number(getComputedStyle(p).opacity) < 0.05) return false; return true }
   const clipped = (el) => {
     for (let p = el.parentElement; p && !p.hasAttribute('data-frame'); p = p.parentElement) {
       if (getComputedStyle(p).overflow !== 'visible' && !out(p.getBoundingClientRect())) return true
@@ -90,7 +100,7 @@ const findOverflow = () => {
     .filter((el) => {
       if (el.closest('[data-bleed]')) return false
       const r = el.getBoundingClientRect()
-      return r.width > 0 && r.height > 0 && out(r) && !clipped(el)
+      return r.width > 0 && r.height > 0 && out(r) && !clipped(el) && seen(el)
     })
     .slice(0, 3)
     .map((el) => (el.textContent || el.tagName).trim().slice(0, 40))
@@ -110,18 +120,37 @@ async function shoot(index) {
   const name = `${String(index + 1).padStart(2, '0')}-${id}`
 
   const files = []
+  const strip = []
   const overflow = new Set()
   const taste = new Set()
-  for (const at of times ?? [Math.max(0.5, dur - 0.3)]) {
+  const faint = new Set()
+  const end = Math.max(0.5, dur - 0.3)
+  // A whole-deck run shoots a scene on the scene clock mid-motion as well.
+  await page.waitForTimeout(Math.max(0, began + 300 - Date.now()))
+  const clock = !times && (await page.evaluate(() => window.__gertieClock === true))
+  const moments = times ?? (clock ? [0.25, 0.5, 0.75].map((f) => +(dur * f).toFixed(1)).filter((t) => t < end).concat(end) : [end])
+  for (const at of moments) {
     await page.waitForTimeout(Math.max(0, began + at * 1000 - Date.now()))
     for (const text of await page.evaluate(findOverflow)) overflow.add(text)
     for (const note of await page.evaluate(findTaste)) taste.add(note)
-    const file = join(DIR, times ? `${name}@${at.toFixed(1).padStart(5, '0')}s.jpg` : `${name}.jpg`)
+    const layout = await page.evaluate(findLayout)
+    for (const note of layout.notes) taste.add(note)
+    for (const f of faintText(readPng(await page.screenshot({ type: 'png' })), layout.texts)) faint.add(f)
+    const mid = !times && at !== end
+    const file = mid ? join(OUT, id, `${name}@${at.toFixed(1).padStart(5, '0')}s.jpg`)
+      : join(DIR, times ? `${name}@${at.toFixed(1).padStart(5, '0')}s.jpg` : `${name}.jpg`)
+    if (mid && !strip.length) { mkdirSync(join(OUT, id), { recursive: true }); for (const f of readdirSync(join(OUT, id))) if (f.endsWith('.jpg')) rmSync(join(OUT, id, f)) }
     await page.screenshot({ path: file, type: 'jpeg', quality: 85 })
-    files.push(file)
+    if (mid) strip.push(file)
+    else files.push(file)
+  }
+  if (strip.length) {
+    strip.push(join(OUT, id, `${name}@${end.toFixed(1).padStart(5, '0')}s.jpg`))
+    await page.screenshot({ path: strip.at(-1), type: 'jpeg', quality: 85 })
   }
   await page.close()
-  return { files, overflow: [...overflow], errors, taste: [...taste] }
+  if (faint.size) taste.add(`text too faint against what is behind it: ${[...faint].slice(0, 3).join(', ')}`)
+  return { id, files, strip, overflow: [...overflow], errors, taste: [...taste] }
 }
 
 const indexes = only === undefined ? [...Array(count).keys()] : [chosen]
@@ -157,6 +186,19 @@ if (shots > 1 && ffmpegStatic) {
     '-frames:v', '1', '-q:v', '4', sheet,
   ])
   if (ff.status === 0) console.log(`▸ contact sheet: ${sheet}`)
+}
+
+// Mid-motion filmstrips of the scenes that run on the scene clock.
+for (const r of results.filter((x) => x.strip.length && ffmpegStatic)) {
+  const w = frame.width >= frame.height ? 640 : 360
+  const h = Math.round((w * frame.height) / frame.width / 2) * 2
+  const sheet = join(OUT, r.id, 'sheet.jpg')
+  const ff = spawnSync(ffmpegStatic, [
+    '-y', '-loglevel', 'error', '-pattern_type', 'glob', '-i', join(OUT, r.id, '[0-9]*.jpg'),
+    '-vf', `scale=${w}:${h}:flags=lanczos,tile=${r.strip.length}x1:padding=6:color=white`,
+    '-frames:v', '1', '-q:v', '4', sheet,
+  ])
+  if (ff.status === 0) console.log(`▸ filmstrip (runs on the clock): ${sheet}`)
 }
 
 console.log(problems ? `\n${problems} problem(s) to fix.` : '\nEvery shot fits the frame, passes the taste check, and has no console errors.')

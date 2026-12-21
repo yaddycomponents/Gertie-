@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { motion } from 'framer-motion'
 import { tokens, ease, dur } from '../theme'
 import { sceneSwap } from '../motion'
@@ -6,6 +6,12 @@ import { deck } from '../deck'
 import { resetClock } from '../engine/clock'
 import { FORMATS, StageSize } from '../engine/frame'
 import { scheduleCues, stopCues, setMusic, unlockAudio, cueSrc } from '../engine/audio'
+import { GroundContext, groundFor } from '../engine/ground'
+
+// How a scene arrives: 'fade' (the default soft swap), 'cut' (same as `cut: true`), or
+// 'wipe' (a band of the new scene's ground sweeps across, the picture changing under it).
+const arrival = (s) => s.transition ?? (s.cut ? 'cut' : 'fade')
+const WIPE = 0.6
 
 const onResize = (cb) => {
   window.addEventListener('resize', cb)
@@ -26,6 +32,9 @@ export default function Stage({ scenes }) {
     const n = Number(s)
     return { i: byId >= 0 ? byId : (s && Number.isInteger(n) ? clampIndex(n) : 0), run: 0 }
   })
+  // The key handler is set up once, so it reads the current scene through a ref.
+  const iRef = useRef(i)
+  useEffect(() => { iRef.current = i }, [i])
   const [playing, setPlaying] = useState(() => params.has('play'))
   // Extra seconds each scene lingers after its `dur`: ?hold=1.4
   const readHold = Number(params.get('hold') ?? 0)
@@ -37,12 +46,21 @@ export default function Stage({ scenes }) {
     setAt((p) => ({ ...p, i: clampIndex(typeof next === 'function' ? next(p.i) : next) }))
   }, [clampIndex])
 
+  // A wipe covers the frame for its first half, swaps the scene, then uncovers it.
+  const [wipe, setWipe] = useState(null)
+  const go = useCallback((target) => {
+    const next = clampIndex(target)
+    if (arrival(scenes[next]) !== 'wipe') return show(next)
+    setWipe({ key: Date.now(), color: groundFor(scenes[next]).bg })
+    setTimeout(() => show(next), (WIPE / 2) * 1000)
+  }, [clampIndex, scenes, show])
+
   useEffect(() => {
     const onKey = (e) => {
       // Keys typed into a field inside a scene belong to that field.
       if (e.target.closest?.('input, textarea, [contenteditable]')) return
       unlockAudio()
-      if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); setPlaying(false); show((p) => p + 1) }
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); setPlaying(false); go(iRef.current + 1) }
       if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); setPlaying(false); show((p) => p - 1) }
       if (e.key === ' ') { e.preventDefault(); setPlaying((p) => !p) }
       if (e.key === 'Home') { setPlaying(false); show(0) }
@@ -50,7 +68,7 @@ export default function Stage({ scenes }) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [show, count])
+  }, [show, go, count])
 
   // Autoplay has nowhere to go on the last scene, so it counts as stopped there.
   const autoplaying = playing && i < count - 1
@@ -58,8 +76,12 @@ export default function Stage({ scenes }) {
   useEffect(() => {
     if (!autoplaying) return
     const ms = ((scenes[i].dur ?? 6) + readHold) * 1000
+    // A wipe starts half its length early, so the swap still lands on the scene's end
+    // and the film keeps the length the recorder computed.
+    const wipes = arrival(scenes[i + 1]) === 'wipe'
+    const cover = wipes && setTimeout(() => setWipe({ key: Date.now(), color: groundFor(scenes[i + 1]).bg }), ms - (WIPE / 2) * 1000)
     const timer = setTimeout(() => show((p) => p + 1), ms)
-    return () => clearTimeout(timer)
+    return () => { clearTimeout(timer); clearTimeout(cover) }
   }, [autoplaying, i, run, scenes, readHold, show])
 
   const scene = scenes[i]
@@ -115,8 +137,9 @@ export default function Stage({ scenes }) {
   }, [scenes, readHold, fw, fh])
 
   const Scene = scene.Component
-  const bg = scene.bg ?? tokens.bg.primary
-  const onDark = scene.bg === tokens.bg.title || scene.bg === tokens.bg.alt
+  const ground = groundFor(scene)
+  const bg = ground.bg
+  const onDark = scene.ground ? true : scene.bg === tokens.bg.title || scene.bg === tokens.bg.alt
   const dotColor = onDark ? tokens.text.onDark : tokens.border
 
   return (
@@ -128,19 +151,34 @@ export default function Stage({ scenes }) {
       data-playing={autoplaying ? '1' : '0'}
       onClick={(e) => {
         if (e.target.closest('input, textarea, button, [contenteditable]')) return
-        unlockAudio(); setPlaying(false); show((p) => p + (e.shiftKey ? -1 : 1))
+        unlockAudio(); setPlaying(false)
+        if (e.shiftKey) show((p) => p - 1)
+        else go(i + 1)
       }}
       animate={{ backgroundColor: bg }}
-      transition={{ duration: dur.fast, ease: ease.soft }}
+      // A cut or a wipe changes the ground at once; only the soft swap fades it.
+      transition={{ duration: arrival(scene) === 'fade' ? dur.fast : 0, ease: ease.soft }}
       style={{ position: 'fixed', inset: 0, overflow: 'hidden', display: 'grid', placeItems: 'center', cursor: (clean || autoplaying) ? 'none' : 'pointer', userSelect: 'none' }}
     >
       <div data-frame style={{ position: 'relative', flex: 'none', width: fw, height: fh, transform: `scale(${k})`, overflow: 'hidden', containerType: 'size' }}>
         <StageSize.Provider value={frameSize}>
-          <motion.div key={`${run}-${i}`} {...(scenes[i].cut ? {} : sceneSwap)} style={{ position: 'absolute', inset: 0 }}>
-            <Suspense fallback={null}>
-              <Scene />
-            </Suspense>
+          <motion.div key={`${run}-${i}`} {...(arrival(scene) === 'fade' ? sceneSwap : {})} style={{ position: 'absolute', inset: 0 }}>
+            <GroundContext.Provider value={ground}>
+              <Suspense fallback={null}>
+                <Scene />
+              </Suspense>
+            </GroundContext.Provider>
           </motion.div>
+          {wipe && (
+            <motion.div
+              key={wipe.key}
+              initial={{ x: '-101%' }}
+              animate={{ x: ['-101%', '0%', '101%'] }}
+              transition={{ duration: WIPE, times: [0, 0.5, 1], ease: ease.inOut }}
+              onAnimationComplete={() => setWipe(null)}
+              style={{ position: 'absolute', inset: 0, background: wipe.color, zIndex: 50 }}
+            />
+          )}
         </StageSize.Provider>
       </div>
 
