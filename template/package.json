@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "record": "node record.mjs",
     "narrate": "node scripts/tts.mjs",
-    "shots": "node scripts/shots.mjs"
+    "shots": "node scripts/shots.mjs",
+    "ref": "node scripts/references.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",

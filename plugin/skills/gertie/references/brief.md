@@ -22,6 +22,10 @@ Happy to. Three things first:
 
 ## Listening
 
+If the user sent images, a design file or a video, absorb them before asking anything
+(research.md, "When the user sends references"); the first reply plays back what you saw
+and asks only what they leave open.
+
 Start by getting the idea in the user's own words. If their first message is a single
 line, ask what it is, who it is for and where the film will go. Once they answer, play
 the idea back in one sentence before the next round, so a misreading surfaces early.
@@ -96,10 +100,11 @@ Research before proposing, and say what you looked at.
 - **The product.** Open the site, the app, the docs or the screenshots they gave you. Note
   the real interface, the real words it uses, the one moment where the feature is visible.
   A product film recreates that moment; it does not invent a screen.
-- **References.** When you can search the web, find three to five films of the same kind
-  (product launch films, feature announcements, explainer reels for similar products).
-  For each, note one thing worth taking: how fast the purpose lands, how the product is
-  shown, how it ends. Prefer recent work from well-made products.
+- **References.** Build a reference board and take each reference apart, as
+  [research.md](research.md) describes: twelve to twenty frames from three to five
+  references (the named thing in its current edition, the best of the same kind, and one
+  from outside the genre), shown to the user as one sheet, with notes on palette (sampled),
+  type, layout per beat, motion and tempo. "Recaps use gradients" is not research.
 - **Facts.** Every number, name and claim in the film traces to the user's material or a
   source you can name. List what you could not confirm and ask.
 - **Brand.** Take colours and fonts from their files or site. Ask rather than guess.
@@ -109,8 +114,9 @@ Research before proposing, and say what you looked at.
   most different frames (a big number, a list, a card). Or ask the user to export the
   frames as PNG into `references/`, which costs no calls.
 
-Research is done when you can name the product moment, two or three references with what
-each one teaches, and a source for every fact.
+Research is done when the user has seen the board, every beat of the treatment names the
+device it borrows and from where, you can name the product moment, and every fact has a
+source.
 
 ## The treatment
 

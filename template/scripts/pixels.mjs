@@ -61,7 +61,8 @@ export function faintText(png, texts) {
   const out = []
   for (const t of texts) {
     const c = parse(t.color)
-    if (!c || (c[3] !== undefined && c[3] < 0.9)) continue
+    // Text still fading in or out is caught mid-way; it is judged once it has landed.
+    if (!c || (c[3] !== undefined && c[3] < 0.9) || t.fade < 0.95) continue
     const ink = c.slice(0, 3)
     // Turned text on a solid surface (a sticker) is read against that surface's colour.
     if (t.rotated) {
@@ -94,4 +95,44 @@ export function faintText(png, texts) {
     if (+low.toFixed(1) < (t.size >= 32 ? 3 : 4)) out.push(`"${t.text}" ${low.toFixed(1)}:1`)
   }
   return out
+}
+
+// The loud hues inside the frame's graphics (canvas and SVG), counted from the pixels:
+// saturated, mid-light pixels binned by hue into 30° steps, neighbouring busy steps merged.
+// Returns the hue names of every group holding at least 4% of the loud pixels sampled.
+export function graphicHues(png, rects) {
+  if (!rects.length) return []
+  const bins = new Array(12).fill(0)
+  let loud = 0
+  for (const r of rects) {
+    const step = Math.max(4, Math.round(Math.sqrt((r.w * r.h) / 4000)))
+    for (let y = r.y; y < r.y + r.h; y += step) {
+      for (let x = r.x; x < r.x + r.w; x += step) {
+        const [R, G, B] = png.rgb(Math.round(x), Math.round(y)).map((v) => v / 255)
+        const max = Math.max(R, G, B)
+        const min = Math.min(R, G, B)
+        const l = (max + min) / 2
+        const d = max - min
+        if (!d) continue
+        const s = d / (1 - Math.abs(2 * l - 1))
+        if (s < 0.45 || l < 0.22 || l > 0.85) continue
+        let h = max === R ? ((G - B) / d) % 6 : max === G ? (B - R) / d + 2 : (R - G) / d + 4
+        h = (h * 60 + 360) % 360
+        bins[Math.floor(h / 30) % 12] += 1
+        loud += 1
+      }
+    }
+  }
+  if (loud < 40) return []
+  const busy = bins.map((n) => n >= loud * 0.04)
+  const NAMES = ['red', 'orange', 'yellow', 'lime', 'green', 'green', 'teal', 'cyan', 'blue', 'violet', 'magenta', 'pink']
+  const groups = []
+  for (let i = 0; i < 12; i += 1) {
+    if (!busy[i]) continue
+    if (groups.length && groups.at(-1).end === i - 1) groups.at(-1).end = i
+    else groups.push({ start: i, end: i })
+  }
+  // The wheel wraps: a group ending at 330° joins one starting at 0°.
+  if (groups.length > 1 && groups[0].start === 0 && groups.at(-1).end === 11) groups[0].start = groups.pop().start
+  return groups.map((g) => NAMES[g.start])
 }

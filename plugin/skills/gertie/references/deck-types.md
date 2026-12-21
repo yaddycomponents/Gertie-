@@ -81,6 +81,8 @@ it is not plain slides ([kits.md](kits.md)), a usual length and the styles that 
   - **race:** two lanes on a time-lapse clock, the leader changing once;
   - **reflowing list:** bars sized by value that re-sort as the period advances; a label
     too wide for its bar folds onto two lines instead of shrinking;
+  - **countdown:** five to two arrive one at a time, small and quick, then number one holds
+    alone at full size with its own figure (a top five is never five equal cards);
   - **trading card:** the number-one item as a collectible card, tilted in a camera move,
     with a sheen passing over it;
   - **lyric:** a quote landing word by word on the beat;
