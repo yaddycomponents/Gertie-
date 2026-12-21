@@ -6,7 +6,7 @@ that teaches your AI agent how to make them well.
 In 1914 Winsor McCay walked on stage, spoke to an animated dinosaur named Gertie, and she
 answered on screen. It was the first animated presentation. This is a tool for making yours.
 
-![Scenes from the starter deck: slides, styles, an interface, a level and 3D](docs/preview.jpg)
+![Gertie: films and decks written as code. Starter scenes in seven styles: a product interface, a game level, 3D, charts and slides](docs/preview.jpg)
 
 Gertie is two things in one package:
 
