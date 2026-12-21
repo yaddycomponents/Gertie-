@@ -1,24 +1,5 @@
-# dependencies and build output
 node_modules/
 dist/
-
-# recorder and narration output
-frames/
 out/
-*.mp4
-*.mov
-*.m4v
-*.webm
-
-# local environment and secrets
-.env
-.env.*
-*.local
-.claude/settings.local.json
-
-# OS and editor noise
+*.tgz
 .DS_Store
-*.log
-.vscode/*
-!.vscode/extensions.json
-.idea/

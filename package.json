@@ -1,34 +1,43 @@
 {
-  "name": "motion-deck",
-  "private": true,
+  "name": "gertie",
   "version": "0.1.0",
-  "description": "Presentations written as code that play, and export, like motion graphics.",
+  "description": "Films and decks written as code \u2014 slides, product-UI demos, game-style levels and 3D scenes that play live and export to mp4 \u2014 plus an agent skill that teaches Claude how to make them well.",
   "license": "MIT",
   "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "lint": "eslint .",
-    "preview": "vite preview",
-    "record": "node record.mjs",
-    "narrate": "node scripts/tts.mjs"
+  "bin": {
+    "gertie": "cli.mjs"
   },
-  "dependencies": {
-    "framer-motion": "^12.40.0",
-    "react": "^19.2.6",
-    "react-dom": "^19.2.6"
+  "files": [
+    "cli.mjs",
+    "template",
+    "!template/node_modules",
+    "!template/dist",
+    "!template/out",
+    "!template/frames",
+    "skills",
+    ".claude-plugin"
+  ],
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
   },
-  "devDependencies": {
-    "@eslint/js": "^10.0.1",
-    "@types/react": "^19.2.14",
-    "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^6.0.1",
-    "eslint": "^10.3.0",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-react-refresh": "^0.5.2",
-    "ffmpeg-static": "^5.3.0",
-    "globals": "^17.6.0",
-    "playwright": "^1.61.0",
-    "vite": "^8.0.12"
+  "keywords": [
+    "presentation",
+    "slides",
+    "deck",
+    "motion-graphics",
+    "framer-motion",
+    "react",
+    "video",
+    "claude",
+    "claude-code",
+    "agent-skill"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yaddycomponents/Gertie-.git"
+  },
+  "homepage": "https://github.com/yaddycomponents/Gertie-#readme",
+  "bugs": {
+    "url": "https://github.com/yaddycomponents/Gertie-/issues"
   }
 }

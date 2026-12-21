@@ -1,0 +1,14 @@
+{
+  "name": "gertie",
+  "description": "Gertie — films and decks written as code, made with an AI agent.",
+  "owner": {
+    "name": "Yathavan Prabhakar"
+  },
+  "plugins": [
+    {
+      "name": "gertie",
+      "source": "./",
+      "description": "Build motion-graphic decks and short films in React: slides, product-UI demos, game-style levels and 3D scenes, in a built-in or custom brand style, with a look-and-fix review loop."
+    }
+  ]
+}

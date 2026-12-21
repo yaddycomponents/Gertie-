@@ -1,144 +1,186 @@
-# Motion Deck
+# Gertie
 
-Presentations written as code that play, and export, like motion graphics.
+Presentations written as code that play, and export, like motion graphics — with a skill
+that teaches your AI agent how to make them well.
 
-A deck is a list of React scenes. Each scene is a few lines of layout that pull every colour
-from one token file and every movement from one preset file, so a whole film stays
-consistent without anyone hand-tuning a curve. Step through it live with the arrow keys, or
-run one command to get a crisp 1080p `.mp4`.
+In 1914 Winsor McCay walked on stage, spoke to an animated dinosaur named Gertie, and she
+answered on screen. It was the first animated presentation. This is a tool for making yours.
 
-![Six scenes from the demo deck](docs/preview.jpg)
+![Scenes from the starter deck: slides, styles, an interface, a level and 3D](docs/preview.jpg)
 
-Built with React, Vite and Framer Motion. The repo ships with a ten-scene demo deck that
-explains the engine by using it.
+Gertie is two things in one package:
 
-## Quick start
+- **A base** — a React + Vite + Framer Motion project that plays live and records to mp4.
+  It is more than slides:
+
+  | | |
+  |---|---|
+  | **Slides** | titles, chapters, before → after numbers, bars, diagrams, self-drawing icons |
+  | **Interfaces** | a product screen drawn in code: app shell, email thread, typing, a pointer that clicks, toggles |
+  | **Worlds** | a side-scrolling level: a hero runs the story and every block gives up one number, with sound |
+  | **3D** | three.js scenes with camera moves, and your own `.glb` models |
+  | **Styles** | seven built in, or your own from five brand colours |
+  | **Formats** | landscape, vertical and square |
+
+- **A skill** — `SKILL.md` and `AGENTS.md` that teach Claude (or any coding agent) the deck
+  types, the style catalog, scene recipes with real timings, the kits, and a look-and-fix
+  loop.
+
+You describe the film. The agent plans it, writes the scenes, looks at its own screenshots,
+fixes what is off, and hands you an mp4.
+
+## Start
 
 ```bash
+npx gertie init my-deck --style ledger
+cd my-deck
 npm install
-npm run dev        # http://localhost:5173
+npm run dev
 ```
 
+Open the folder in Claude Code and ask:
+
+> Make a 60-second deck about our Q3 launch. Here are the numbers: …
+
+The skill is already in the project at `.claude/skills/gertie/`, so there is nothing more to
+install. Other agents pick up the conventions from `AGENTS.md`.
+
+### As a Claude Code plugin
+
+To have the skill in every folder, including to start a deck from nothing:
+
+```bash
+claude plugin marketplace add yaddycomponents/Gertie-
+claude plugin install gertie@gertie
+```
+
+## Styles
+
+```bash
+npx gertie styles
+```
+
+| Style | Mood |
+|---|---|
+| `ledger` | warm editorial — cream paper, dusty rose and sage, storybook serif |
+| `signal` | light briefing — ivory paper, periwinkle accent, coral and sage verdicts |
+| `slate` | dark editor — pastel ink on blue-grey slate, monospace, lilac accent |
+| `neon` | light on black — glowing cyan line work, one reserved orange accent |
+| `broadsheet` | newspaper — newsprint and black ink, yellow highlighter, one red mark |
+| `recap` | loud year-in-review — deep violet, wide display type, yellow for the number |
+| `storybook` | a tale at night — navy and candle gold, engraved capitals |
+
+A style is one file in `src/themes/`. Change one line in `src/theme.js` and the whole deck
+changes with it.
+
+### Your own style
+
+```bash
+npx gertie theme acme --paper "#FFFFFF" --ink "#0F172A" --accent "#FF5A1F" \
+  --display "Space Grotesk" --body "Inter"
+```
+
+Three colours are required (`--good` and `--bad` are optional). Every other token is derived
+from them, the project switches to the new style, and a contrast report tells you whether
+the text will be readable.
+
+## Your own assets
+
+The starter hero, blocks, coins and 3D shapes are drawn in code, so everything runs with no
+files and takes the style's colours. Swap in your own whenever you like: sprite frames for
+the hero, tiles for the blocks and the ground, scrolling backdrops, a `.glb` for the 3D
+scene, a logo, sound effects, a music bed. Put them in `public/` and pass the paths in:
+the scene's script and timing do not change, and a `<Wipe>` can play the same scene raw
+and with art side by side. Use what you own or what is openly licensed.
+
+## Inside a deck project
+
+| Command | Does |
+|---|---|
+| `npm run dev` | live deck at `http://localhost:5173` |
+| `npm run shots` | screenshot every scene → `out/shots/`, with an overflow and error report |
+| `npm run shots -- world 1,3,5,8` | one scene at several seconds: a filmstrip → `out/shots/world/` |
+| `npm run record` | export `deck.mp4` at the deck's format, with its sound |
+| `npm run narrate -- --dry` | check narration timing against each scene |
+| `npm run lint` · `npm run build` | the usual |
+
 | Key / action | Does |
-| --- | --- |
+|---|---|
 | `→` · click · `PageDown` | next scene |
 | `←` · Shift-click · `PageUp` | previous scene |
 | `Space` | play / pause autoplay |
 | `Home` / `End` | first / last scene |
 
 | URL parameter | Does |
-| --- | --- |
+|---|---|
 | `?play` | start in autoplay |
 | `?scene=numbers` or `?scene=6` | open on a scene, by id or index |
 | `?hold=1.4` | linger extra seconds on every scene |
 | `?clean` | hide the progress dots and cursor |
+| `?format=vertical` | preview another format (`landscape`, `vertical`, `square`) |
+| `?t=3.2` | freeze clock-driven scenes at that second |
 
-## How it's built
+### How a deck is built
 
-Three layers, each built on the one before it.
+1. **Style — `src/themes/*.js`.** Colours, fonts, the type scale, radii, durations, easings.
+2. **Presets — `src/motion.js`.** Entrance animations (`fadeUp`, `maskReveal`, `popIn`,
+   `growX`, `drawIn`, `flash`, …) as functions you spread onto a `motion.*` element.
+3. **Parts — `src/components/` and `src/kits/`.** Slide pieces, and the interface, world,
+   3D and depth kits.
+4. **Scenes — `src/scenes/*.jsx`.** Arrange the parts. `src/scenes/index.js` lists them in
+   play order, each with a duration and optional sound cues.
 
-1. **Tokens — `src/theme.js`.** Colours, fonts, the type scale, durations and easings.
-2. **Presets — `src/motion.js`.** Every animation (`fadeUp`, `maskReveal`, `popIn`, `growX`,
-   `drawIn`, `flash`, …) as a function you spread onto a `motion.*` element.
-3. **Scenes — `src/scenes/*.jsx`.** Compose tokens, presets and the components in
-   `src/components/`. `src/scenes/index.js` lists them in play order.
+Anything that has to stay in step — a pointer and the button it presses, a hero and the
+block it hits, a camera and its subject — is drawn from one scene clock, so any second of
+the film can be reproduced and screenshotted exactly.
 
-The palette carries meaning: **rose** is before / the problem, **sage** is after / the fix.
-Cream is the normal slide background, rose is for title and chapter cards, sage for the payoff.
-
-## Add a scene
-
-**1. Create `src/scenes/MyScene.jsx`:**
-
-```jsx
-import Diamond from '../components/Diamond'
-import { Kicker, MaskReveal, Line } from '../components/Text'
-import { tokens } from '../theme'
-
-export default function MyScene() {
-  return (
-    <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column',
-                  alignItems: 'center', justifyContent: 'center', gap: '1.6vw' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-        <Diamond size={8} color={tokens.text.eyebrow} delay={0.3} />
-        <Kicker delay={0.2}>Part X · Your topic</Kicker>
-        <Diamond size={8} color={tokens.text.eyebrow} delay={0.3} />
-      </div>
-
-      <MaskReveal delay={0.4} size={tokens.type.h2}>Your headline</MaskReveal>
-
-      <Line delay={0.9} size={tokens.type.rowLabel}>Your point, in one short line.</Line>
-    </div>
-  )
-}
-```
-
-**2. Register it in `src/scenes/index.js`:**
-
-```js
-import MyScene from './MyScene'
-// ...
-{ id: 'my-scene', bg: tokens.bg.primary, dur: 6, Component: MyScene },
-```
-
-`dur` is how many seconds the scene stays up during autoplay: the moment your last
-animation finishes, plus about 1.5 seconds to read it.
-
-### Building blocks
-
-| Component | Use for |
-| --- | --- |
-| `Kicker` · `MaskReveal` · `Line` | eyebrow · big serif headline · body line |
-| `CountUp` (`components/Number.jsx`) | a number that counts up to its value |
-| `Flash` · `Delta` | a highlight flash · a `−65%` chip |
-| `Box` | a labelled box that pops in |
-| `Glyph` | a line icon that draws itself (`speed`, `layers`, `split`, `merge`, `doc`, `check`, …) |
-| `Skeleton` | a shimmering placeholder |
-| `Diamond` · `Frame` | ornaments |
-| `Chapter` | a full chapter-divider card |
-
-## Export a video
+### Recording
 
 ```bash
 npx playwright install chromium   # one-time: downloads the browser
-npm run record                    # build → play → capture → deck.mp4
+npm run record
 ```
 
-`record.mjs` builds the deck, plays it in a headless browser at 1920×1080, captures the
-frames as it runs and encodes them to `deck.mp4`. Capture is real-time, so a one-minute deck
-takes about a minute. ffmpeg is bundled.
+The recorder builds the deck, plays it in a headless browser, captures frames as it runs,
+keeps each frame's true timestamp, and mixes in the sound cues. Capture is real-time, so a
+one-minute film takes about a minute. ffmpeg is bundled.
 
 | Variable | Default | Does |
-| --- | --- | --- |
+|---|---|---|
 | `OUT` | `deck.mp4` | output file |
 | `FPS` | `30` | output frame rate |
-| `TAIL` | `7000` | milliseconds to keep recording on the last scene |
+| `TAIL` | `1000` | extra milliseconds after the last scene |
 | `HOLD` | `0` | extra seconds on every scene |
+| `SILENT` | | set to `1` to leave the sound out |
 
-## Narration (optional)
+Set the format (`landscape`, `vertical`, `square`) and a music bed in `src/deck.js`.
+
+### Narration (optional)
 
 `src/narration.json` holds one line of voice-over per scene, keyed by scene `id`.
 
 ```bash
-npm run narrate -- --dry          # word counts and timing against each scene's budget
+npm run narrate -- --dry
 ELEVENLABS_API_KEY=... VOICE_ID=... npm run narrate
 ```
 
-The second command calls the ElevenLabs API and writes one clip per scene to `out/vo/`,
-ready to lay under the video in an editor. Each request passes its neighbours as context so
-the voice stays consistent from clip to clip.
+The second command calls the ElevenLabs API and writes one clip per scene to `out/vo/`.
+The next `npm run record` mixes each clip in at the start of its scene.
 
-## Working with Claude Code
+## What the skill knows
 
-`CLAUDE.md` gives Claude Code the conventions above, so a prompt like *"add a scene that
-compares these three numbers"* produces a scene that uses the existing tokens and presets.
-
-## About the demo data
-
-The numbers in the demo deck are invented to show the components. They are not measurements
-of any real product.
+| File | Holds |
+|---|---|
+| `SKILL.md` | the six steps: find the project, agree the shape, beat sheet, build, look and fix, export |
+| `references/deck-types.md` | ten kinds of deck and film, each with its arc, length and craft notes |
+| `references/styles.md` | what makes each style itself, and how to make your own |
+| `references/scenes.md` | about thirty slide archetypes with layout and timing |
+| `references/kits.md` | the interface, world, 3D and sound kits, the scene clock, formats and assets |
+| `references/motion.md` | pacing rules, a timing table, and a list of things tried and rejected |
+| `references/review.md` | how to read the screenshots and fix what fails |
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Fonts (Yeseva One, Josefin Sans, Space Mono) load from Google
-Fonts under the SIL Open Font License.
+MIT — see [LICENSE](LICENSE). Fonts load from Google Fonts under open licences. The sound
+effects in `public/sfx` are by Juhani Junkala, released under CC0. The numbers, names and
+product in the starter deck are invented to show the parts.

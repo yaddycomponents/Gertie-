@@ -1,0 +1,32 @@
+{
+  "meta": {
+    "title": "Gertie — demo narration",
+    "voiceDirection": "A chronicler reading from a ledger. Deadpan, unhurried, faintly amused, never excited.",
+    "recommendedModel": "eleven_multilingual_v2",
+    "voiceSettings": {
+      "stability": 0.75,
+      "similarity_boost": 0.75,
+      "style": 0,
+      "speed": 0.92
+    },
+    "wordsPerSecond": 2.2,
+    "pauseNote": "No SSML. The pause between scenes is the gap between clips. `budget` is the seconds of speech a scene can hold: its `dur` in src/scenes/index.js minus about one second."
+  },
+  "scenes": [
+    { "n": 1, "id": "title", "budget": 5, "text": "A presentation, written as code. It plays like a film." },
+    { "n": 2, "id": "chapter-build", "budget": 3.5, "text": "Part one. How it is built." },
+    { "n": 3, "id": "layers", "budget": 7, "text": "Three layers. A style holds the colours and timings. Presets hold the movement. Scenes only arrange." },
+    { "n": 4, "id": "glyphs", "budget": 6.5, "text": "The icons are lines, and the lines draw themselves. No image files were harmed." },
+    { "n": 5, "id": "skeleton", "budget": 5.5, "text": "Placeholders stand in for a real screen. Nothing private has to appear." },
+    { "n": 6, "id": "chapter-data", "budget": 3.5, "text": "Part two. Showing numbers." },
+    { "n": 7, "id": "numbers", "budget": 7, "text": "Before in one colour, after in another. The numbers count up, and the difference arrives last." },
+    { "n": 8, "id": "bars", "budget": 6.5, "text": "Both columns share one scale, so the bars can be compared honestly." },
+    { "n": 9, "id": "chapter-beyond", "budget": 3.5, "text": "Part three. Beyond slides." },
+    { "n": 10, "id": "styles", "budget": 10.5, "text": "One slide, seven styles, one line changed. The eighth is yours: five colours in, and the rest is worked out." },
+    { "n": 11, "id": "ui", "budget": 12, "text": "A product screen, drawn rather than screenshotted. The pointer clicks, the reply types itself, and nothing private appears." },
+    { "n": 12, "id": "world", "budget": 12.5, "text": "Or skip the slide. Here the hero runs the story, and every block gives up exactly one number." },
+    { "n": 13, "id": "space", "budget": 9.5, "text": "And a third dimension, for when the story needs one. The clock moves the camera." },
+    { "n": 14, "id": "statement", "budget": 4.5, "text": "Write the scene. Press record." },
+    { "n": 15, "id": "fin", "budget": 5, "text": "Now add your own." }
+  ]
+}

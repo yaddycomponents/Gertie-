@@ -1,0 +1,87 @@
+# Gertie project
+
+A film or deck written as code. The ordered `scenes` array in `src/scenes/index.js` is the
+whole thing; `Stage` plays it. A scene can be a slide, a product screen, a game level or a
+3D shot.
+
+To plan a film, pick a deck type, style or medium, or review one, use the `gertie` skill in
+`.claude/skills/gertie/`. It holds the catalogs, recipes and pacing rules. This file holds
+the code rules.
+
+## The layers
+
+- **Style** — `src/theme.js` names the active file in `src/themes/`. That file owns every
+  colour, font, type size, radius, duration and easing.
+- **Presets** — `src/motion.js` owns entrance animations, as functions returning props to
+  spread onto a `motion.*` element.
+- **Parts** — `src/components/` (slides) and `src/kits/` (`ui.jsx` interface, `world.jsx` +
+  `level.js` game level, `three.jsx` 3D, `depth.jsx` camera, tilt and before/after wipe).
+- **Scenes** — `src/scenes/*.jsx` arrange the layers above.
+- **Engine** — `src/engine/` (scene clock, frame, sound) and `src/deck.js` (format, music).
+
+## Writing a scene
+
+- Take colours, fonts, font sizes, radii, easings and durations from `tokens`, `ease` and
+  `dur`. When a value is missing, add the token to the style file first, then use it.
+  Layout spacing is free.
+- The root element fills the stage: `position: 'absolute', inset: 0`.
+- Entrances come from presets: `<motion.div {...fadeUp({ delay: 0.5 })} />`, sequenced with
+  `delay` in seconds. A new kind of move goes into `motion.js` first.
+- Anything that must stay in step with something else reads the scene clock:
+  `const t = useTime()` from `src/engine/clock`, with `span`, `track` and `easing`. Compute
+  the frame from `t` alone, and use `seeded()` for randomness.
+- The frame is always laid out at the format's own size (1920×1080 for landscape) and
+  scaled to the window as a whole, so a pixel is a frame pixel everywhere: preview,
+  screenshot and recording match.
+- Slide scenes size things in `cqw` / `cqh` (1% of the frame) and `tokens.type.*`. Kit
+  scenes use plain pixels inside a `<Surface>`; do not mix the two in one element tree.
+- Colour is semantic: `tokens.data.before*` marks the old state or the problem,
+  `tokens.data.after*` the new state or the fix. On `tokens.bg.title` or `tokens.bg.alt`,
+  text uses `tokens.text.onDark` and `tokens.text.onDarkMuted`.
+- Keep text to a kicker, a headline and at most one supporting line.
+
+Register the scene in `src/scenes/index.js` as `{ id, bg, dur, Component }`, plus
+`sfx: [{ at, name }]` for sound. `dur` is the end of the last animation plus reading time:
+1.5 s for a headline, 2.5–4 s when there is a figure to take in. A scene fades and slides
+in over half a second; `cut: true` makes it cut in, for a scene that brings its own
+entrance or continues the previous picture. Import a scene that uses `kits/three` with
+`lazy`, and pass the same loader as `preload` (see `SpaceScene` in `scenes/index.js`).
+
+## Checking your work
+
+```bash
+npm run lint && npm run build
+npm run shots                    # every scene → out/shots/sheet.jpg
+npm run shots -- <id> 1,3,5,8    # one scene at several seconds → out/shots/<id>/sheet.jpg
+```
+
+A scene is done when the commands pass, the report shows no overflow or console errors,
+and the images show every element in place. The default shot is taken 0.3 s before `dur`
+runs out, so anything missing has an animation that ends too late. Parts that are meant to
+extend past the frame carry `data-bleed`, and the report skips everything inside them:
+check a level or a 3D scene by eye.
+
+## Changing the style
+
+Point `src/theme.js` at another file in `src/themes/`, or make one from brand colours:
+`npx gertie theme <id> --paper <hex> --ink <hex> --accent <hex>`. Run `npm run shots`
+after any style change.
+
+## Things the code does not say
+
+- Scene transitions are enter-only. `Stage` swaps scenes by `key` with no `AnimatePresence`,
+  so the `exit` values on presets never play.
+- `record.mjs` captures in real time, because Framer Motion's fades run on the compositor
+  and cannot be stepped. A recording takes as long as the film. Sound is mixed in afterwards
+  from the scenes' `sfx` cues and `deck.music`; the live deck only makes sound after a click.
+- A scene `id` is shared by `?scene=<id>`, `npm run shots -- <id>` and `src/narration.json`.
+  Renaming a scene means renaming it in each.
+- Files in `public/` are addressed from the root: `public/sfx/coin.wav` is `/sfx/coin.wav`.
+- A style's fonts come from the network (`meta.fonts`) each time the deck loads, including
+  inside `shots` and `record`. Offline, the deck waits 3 s and carries on in fallback
+  fonts without failing, so a sheet in the wrong typeface means the fonts did not load.
+- `src/narration.json` feeds `npm run narrate`, which writes `out/vo/NN-<id>.mp3`; the
+  recorder mixes those clips in when they exist.
+- The starter scenes are a tour of what the base can do, with invented numbers. A finished
+  film lists only its own scenes, with the user's real figures; where a figure is unknown,
+  ask for it.

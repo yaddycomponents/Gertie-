@@ -1,0 +1,3 @@
+The sound effects in this folder come from "The Essential Retro Video Game Sound
+Effects Collection" by Juhani Junkala, released under the CC0 1.0 public-domain
+dedication: https://creativecommons.org/publicdomain/zero/1.0/

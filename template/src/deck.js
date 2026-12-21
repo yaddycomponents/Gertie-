@@ -1,0 +1,7 @@
+// Deck-wide settings.
+export const deck = {
+  // landscape 1920×1080 · vertical 1080×1920 · square 1080×1080
+  format: 'landscape',
+  // A looping bed under the whole film, or null: { src: '/audio/music.mp3', gain: 0.3, fade: 1.2 }
+  music: null,
+}
