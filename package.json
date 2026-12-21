@@ -14,7 +14,8 @@
     "!template/dist",
     "!template/out",
     "!template/frames",
-    "plugin"
+    "plugin",
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
