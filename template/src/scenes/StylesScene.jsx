@@ -12,10 +12,12 @@ import * as recap from '../themes/recap'
 import * as storybook from '../themes/storybook'
 
 // The eighth style is made on the spot, to show what five colours give you.
+/* eslint-disable gertie/theme -- a style being made is the one place a scene names colours */
 const yours = defineTheme({
   id: 'yours', name: 'Yours', mood: 'defineTheme({ paper, ink, accent })',
   paper: '#FFFFFF', ink: '#0F172A', accent: '#FF5A1F', good: '#0E9F6E', bad: '#E11D48', radius: 16,
 })
+/* eslint-enable gertie/theme */
 const STYLES = [ledger, signal, slate, neon, broadsheet, recap, storybook, yours]
 const LEAD = 1.3
 const STEP = 1.05
@@ -29,7 +31,7 @@ for (const style of STYLES) {
   document.head.append(link)
 }
 
-const fade = 'background 0.45s ease, color 0.45s ease, border-color 0.45s ease, border-radius 0.45s ease, width 0.6s ease'
+const fade = 'background 0.45s ease, color 0.45s ease, border-color 0.45s ease, border-radius 0.45s ease'
 
 // One slide, re-skinned by each style in turn. Only the token set changes.
 export default function StylesScene() {

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { tokens } from '../theme'
-import { fadeUp, maskReveal } from '../motion'
+import { fadeUp, land, maskReveal } from '../motion'
 
 // A small label above a headline. Mono, capitals and wide spacing by default; a style or
 // scene that sets its labels otherwise passes `font`, `upper` and `track`.
@@ -39,6 +39,19 @@ export function MaskReveal({ children, delay = 0, size = tokens.type.display, co
         {children}
       </motion.span>
     </span>
+  )
+}
+
+// The scene's lead, in type: the one line that lands. Heavier words fall further, move
+// slower and give less.
+export function Lead({ children, delay = 0, weight = 'heavy', lift, size = tokens.type.statement, color = tokens.text.primary }) {
+  return (
+    <motion.div
+      {...land({ delay, weight, lift })}
+      style={{ fontFamily: tokens.font.display, fontWeight: tokens.font.displayWeight, fontSize: size, lineHeight: 1.12, color, textShadow: tokens.glow }}
+    >
+      {children}
+    </motion.div>
   )
 }
 

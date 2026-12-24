@@ -11,6 +11,7 @@
     "record": "node record.mjs",
     "narrate": "node scripts/tts.mjs",
     "shots": "node scripts/shots.mjs",
+    "smooth": "node scripts/smooth.mjs",
     "ref": "node scripts/references.mjs"
   },
   "dependencies": {

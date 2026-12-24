@@ -2,9 +2,9 @@
 // yellow that lands on the number you want remembered.
 // Suits recaps, milestones, launches and anything meant to be shared.
 
-import { type, track, ease, dur, spring, transparent } from './_base.js'
+import { type, track, ease, dur, spring, weight, transparent } from './_base.js'
 
-export { ease, dur, spring }
+export { ease, dur, spring, weight }
 
 export const meta = {
   id: 'recap',

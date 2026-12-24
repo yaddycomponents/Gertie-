@@ -7,8 +7,8 @@
 // Output, at the deck's own format:
 //   the whole deck   out/shots/NN-id.jpg       and out/shots/sheet.jpg
 //   one scene        out/shots/<id>/NN-id@003.0s.jpg and out/shots/<id>/sheet.jpg
-// A run replaces only its own folder's images. Shots are taken in real time, so a
-// requested second is accurate to about a tenth of a second.
+// A run replaces only its own folder's images. The deck's clock is stepped by hand
+// (src/engine/virtual-time.js), so a requested second is exact and every run matches.
 //
 // The report lists console errors and elements that overflow the frame. It cannot see
 // inside a <World> or a <Space>, which are meant to extend past the frame: check those
@@ -21,15 +21,12 @@
 // A scene that runs on the scene clock (useTime) only shows its bugs mid-motion, so a
 // whole-deck run also shoots it at a quarter, half and three quarters of its time, into
 // out/shots/<id>/ with its own sheet.
-//
-// Browser: npx playwright install chromium
 
-import { build, preview } from 'vite'
-import { chromium } from 'playwright'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, readdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import ffmpegStatic from 'ffmpeg-static'
+import { openFilm } from './film.mjs'
 import { findTaste } from './taste.mjs'
 import { findLayout } from './layout.mjs'
 import { readPng, faintText, graphicHues } from './pixels.mjs'
@@ -37,42 +34,25 @@ import { readPng, faintText, graphicHues } from './pixels.mjs'
 const OUT = join('out', 'shots')
 const [only, timesArg] = process.argv.slice(2)
 const times = timesArg ? timesArg.split(',').map(Number).sort((a, b) => a - b) : null
-const BATCH = 6
+const BROWSERS = 4
 
-await build({ logLevel: 'warn' })
-const server = await preview({ preview: { port: 4174, strictPort: false } })
-const base = server.resolvedUrls.local[0].replace(/\/$/, '')
-// 3D scenes are drawn on the graphics card where there is one; without this a headless
-// browser draws them on the processor, at well under half the frame rate.
-// GPU=0 turns it off, GPU=1 forces it on (it is off by default on Linux servers).
-const gpu = (process.env.GPU ?? (process.platform === 'linux' ? '0' : '1')) === '1'
-const browser = await chromium.launch({ args: gpu ? ['--use-gl=angle', '--ignore-gpu-blocklist'] : [] })
+const deck = await openFilm()
+const probe = await deck.newPage()
+const { frame, ids, starts } = probe.film
+const byId = ids.indexOf(only)
+const chosen = only === undefined ? 0 : byId >= 0 ? byId : Number(only)
 
-// Ask the deck for its format, and resolve the requested scene.
-const probeContext = await browser.newContext()
-const probe = await probeContext.newPage()
-await probe.goto(`${base}/?clean${only === undefined ? '' : `&scene=${encodeURIComponent(only)}`}`, { waitUntil: 'load' })
-await probe.waitForFunction(() => window.__gertie)
-const frame = await probe.evaluate(() => window.__gertie.frame)
-const count = Number(await probe.getAttribute('[data-scene]', 'data-scene-count'))
-const chosen = Number(await probe.getAttribute('[data-scene]', 'data-scene'))
-const ids = await probe.evaluate(() => window.__gertie.ids)
-await probeContext.close()
-
-if (only !== undefined && ids[chosen] !== only && String(chosen) !== only) {
+if (ids[chosen] === undefined) {
   console.error(`✗ No scene "${only}". Scenes: ${ids.join(', ')}`)
-  await browser.close()
-  await server.httpServer.close()
+  await deck.close()
   process.exit(1)
 }
 if (times?.some(Number.isNaN)) {
   console.error('✗ Give the seconds as numbers with commas and no spaces: npm run shots -- <id> 1,3,5')
-  await browser.close()
-  await server.httpServer.close()
+  await deck.close()
   process.exit(1)
 }
 
-const context = await browser.newContext({ viewport: frame })
 // The whole deck goes to out/shots; one scene goes to out/shots/<id>, so a filmstrip
 // and the deck's sheet can be kept side by side. Only the folder being written is cleared.
 const DIR = only === undefined ? OUT : join(OUT, ids[chosen])
@@ -106,17 +86,11 @@ const findOverflow = () => {
     .map((el) => (el.textContent || el.tagName).trim().slice(0, 40))
 }
 
-async function shoot(index) {
-  const page = await context.newPage()
-  const errors = []
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
-  page.on('pageerror', (e) => errors.push(e.message))
-
-  await page.goto(`${base}/?scene=${index}&clean`, { waitUntil: 'load' })
-  await page.waitForSelector('[data-scene]')
-  const began = Date.now()
-  const id = await page.getAttribute('[data-scene]', 'data-scene-id')
-  const dur = Number(await page.getAttribute('[data-scene]', 'data-scene-dur'))
+async function shoot({ page, errors }, index) {
+  errors.length = 0
+  await page.evaluate((n) => window.__gertie.player.open(n), index)
+  const id = ids[index]
+  const dur = starts[index].len
   const name = `${String(index + 1).padStart(2, '0')}-${id}`
 
   const files = []
@@ -126,13 +100,14 @@ async function shoot(index) {
   const faint = new Set()
   const end = Math.max(0.5, dur - 0.3)
   // A whole-deck run shoots a scene on the scene clock mid-motion as well.
-  await page.waitForTimeout(Math.max(0, began + 300 - Date.now()))
   const clock = !times && (await page.evaluate(() => window.__gertieClock === true))
   const moments = times ?? (clock ? [0.25, 0.5, 0.75].map((f) => +(dur * f).toFixed(1)).filter((t) => t < end).concat(end) : [end])
   for (const at of moments) {
-    await page.waitForTimeout(Math.max(0, began + at * 1000 - Date.now()))
+    await page.evaluate((t) => window.__gertie.player.at(t), at)
     for (const text of await page.evaluate(findOverflow)) overflow.add(text)
     for (const note of await page.evaluate(findTaste)) taste.add(note)
+    const leads = await page.evaluate(() => document.querySelectorAll('[data-frame] [data-lead]').length)
+    if (leads > 1) taste.add(`${leads} things land in this scene: keep land() or windUp() for its one lead and bring the others in with fadeUp or overlap()`)
     const layout = await page.evaluate(findLayout)
     for (const note of layout.notes) taste.add(note)
     const png = readPng(await page.screenshot({ type: 'png' }))
@@ -151,23 +126,23 @@ async function shoot(index) {
     strip.push(join(OUT, id, `${name}@${end.toFixed(1).padStart(5, '0')}s.jpg`))
     await page.screenshot({ path: strip.at(-1), type: 'jpeg', quality: 85 })
   }
-  await page.close()
   if (faint.size) taste.add(`text too faint against what is behind it: ${[...faint].slice(0, 3).join(', ')}`)
-  return { id, files, strip, overflow: [...overflow], errors, taste: [...taste] }
+  return { id, files, strip, overflow: [...overflow], errors: [...errors], taste: [...taste] }
 }
 
-const indexes = only === undefined ? [...Array(count).keys()] : [chosen]
+const queue = only === undefined ? [...ids.keys()] : [chosen]
 const results = []
-for (let i = 0; i < indexes.length; i += BATCH) {
-  results.push(...await Promise.all(indexes.slice(i, i + BATCH).map(shoot)))
+async function work(view) {
+  for (let n = queue.shift(); n !== undefined; n = queue.shift()) results[n] = await shoot(view, n)
 }
+const views = Math.min(BROWSERS, queue.length)
+await Promise.all(Array.from({ length: views }, async (_, n) => work(n ? await deck.newPage() : probe)))
 
-await browser.close()
-await server.httpServer.close()
+await deck.close()
 
 let problems = 0
 let shots = 0
-for (const r of results) {
+for (const r of results.filter(Boolean)) {
   const notes = []
   if (r.overflow.length) notes.push(`overflows the frame: ${r.overflow.map((t) => `"${t}"`).join(', ')}`)
   if (r.errors.length) notes.push(`console errors: ${r.errors.slice(0, 2).join(' | ')}`)
@@ -192,7 +167,7 @@ if (shots > 1 && ffmpegStatic) {
 }
 
 // Mid-motion filmstrips of the scenes that run on the scene clock.
-for (const r of results.filter((x) => x.strip.length && ffmpegStatic)) {
+for (const r of results.filter((x) => x?.strip.length && ffmpegStatic)) {
   const w = frame.width >= frame.height ? 640 : 360
   const h = Math.round((w * frame.height) / frame.width / 2) * 2
   const sheet = join(OUT, r.id, 'sheet.jpg')

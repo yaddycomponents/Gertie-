@@ -1,13 +1,13 @@
 import { motion } from 'framer-motion'
-import { tokens } from '../theme'
+import { tokens, ease } from '../theme'
 
 // stroke draw-in: the line "writes itself" (motion-graphic feel)
 const dr = (d) => ({
   initial: { pathLength: 0, opacity: 0 },
   animate: { pathLength: 1, opacity: 1 },
-  transition: { pathLength: { delay: d, duration: 0.55, ease: [0.22, 1, 0.36, 1] }, opacity: { delay: d, duration: 0.12 } },
+  transition: { pathLength: { delay: d, duration: 0.55, ease: ease.out }, opacity: { delay: d, duration: 0.12 } },
 })
-const fadePop = (d) => ({ initial: { opacity: 0, scale: 0.4 }, animate: { opacity: 1, scale: 1 }, transition: { delay: d, duration: 0.4, ease: [0.22, 1, 0.36, 1] } })
+const fadePop = (d) => ({ initial: { opacity: 0, scale: 0.4 }, animate: { opacity: 1, scale: 1 }, transition: { delay: d, duration: 0.4, ease: ease.out } })
 
 const shapes = {
   speed: (d) => [<motion.polyline key="a" points="23,4 9,22 18,22 14,36" {...dr(d)} />],

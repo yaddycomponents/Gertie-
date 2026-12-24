@@ -2,9 +2,9 @@
 // accent held back for the single thing that matters in a frame.
 // Suits architecture explainers and system walkthroughs.
 
-import { type, track, ease, dur, spring, transparent } from './_base.js'
+import { type, track, ease, dur, spring, weight, transparent } from './_base.js'
 
-export { ease, dur, spring }
+export { ease, dur, spring, weight }
 
 export const meta = {
   id: 'neon',

@@ -1,10 +1,13 @@
 # Motion and pacing
 
+What moves and why is in [principles.md](principles.md); this file holds the numbers.
+
 ## The rules that hold across every style
 
 - **One easing curve for entrances** — `ease.out`, `[0.22, 1, 0.36, 1]`. Use linear only for
-  things that loop. Mixed curves are what make a deck feel assembled instead of directed.
+  things that loop, and `ease.fall` only for a landing. Mixed curves are what make a deck feel assembled instead of directed.
 - **Slow in, fast out.** Entrances take 0.5–0.9 s; anything leaving takes about 0.2 s.
+- **One lead lands; the rest arrive quietly.** `land` and `windUp` are for the lead only.
 - **Animate position, opacity and scale.** Add path drawing for lines. Skip blur, skew and
   3D rotation: they cost legibility and compress badly.
 - **Sequence with delay.** Elements arrive in reading order, the caption last.
@@ -51,7 +54,7 @@ Anticipation about 1 s → reveal about 0.5 s → hold at least 2.5 s → exit a
 ## To music
 
 Author in beats when there is a track: `beat = 60 / bpm` seconds, and give every scene a
-whole number of beats. At 30 fps, tempos that divide evenly are 90, 100, 120 and 150 bpm.
+whole number of beats. At 60 fps, tempos that divide evenly include 90, 100, 120, 144 and 150 bpm.
 Land cuts and big reveals on the beat; hold entrances until the scene has arrived.
 
 ## For a live presenter

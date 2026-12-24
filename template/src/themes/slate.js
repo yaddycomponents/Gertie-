@@ -2,9 +2,9 @@
 // for anything that is code, a lilac accent.
 // Suits engineering stories, code walkthroughs and "how we built it" films.
 
-import { type, track, ease, dur, spring, transparent } from './_base.js'
+import { type, track, ease, dur, spring, weight, transparent } from './_base.js'
 
-export { ease, dur, spring }
+export { ease, dur, spring, weight }
 
 export const meta = {
   id: 'slate',

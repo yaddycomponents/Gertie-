@@ -1,9 +1,9 @@
 // Ledger — warm editorial. Cream paper, dusty rose and sage, a storybook serif.
 // Suits release stories, retrospectives and anything told as before → after.
 
-import { type, track, ease, dur, spring, transparent } from './_base.js'
+import { type, track, ease, dur, spring, weight, transparent } from './_base.js'
 
-export { ease, dur, spring }
+export { ease, dur, spring, weight }
 
 export const meta = {
   id: 'ledger',

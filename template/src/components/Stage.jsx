@@ -6,6 +6,8 @@ import { deck } from '../deck'
 import { resetClock } from '../engine/clock'
 import { FORMATS, StageSize } from '../engine/frame'
 import { scheduleCues, stopCues, setMusic, unlockAudio, cueSrc } from '../engine/audio'
+import { createPlayer } from '../engine/player'
+import { reseed } from '../engine/virtual-time'
 import { GroundContext, groundFor } from '../engine/ground'
 
 // How a scene arrives: 'fade' (the default soft swap), 'cut' (same as `cut: true`), or
@@ -25,12 +27,13 @@ export default function Stage({ scenes }) {
   const clampIndex = useCallback((n) => Math.min(count - 1, Math.max(0, n)), [count])
 
   // `run` changes when playback restarts, so scene 0 remounts even if it is already showing.
-  const [{ i, run }, setAt] = useState(() => {
+  // `at` is when the scene was due to start: set by autoplay, null when a person moved here.
+  const [{ i, run, at }, setAt] = useState(() => {
     // jump straight to a scene by id or index: ?scene=numbers or ?scene=6
     const s = params.get('scene')
     const byId = scenes.findIndex((x) => x.id === s)
     const n = Number(s)
-    return { i: byId >= 0 ? byId : (s && Number.isInteger(n) ? clampIndex(n) : 0), run: 0 }
+    return { i: byId >= 0 ? byId : (s && Number.isInteger(n) ? clampIndex(n) : 0), run: 0, at: null }
   })
   // The key handler is set up once, so it reads the current scene through a ref.
   const iRef = useRef(i)
@@ -41,9 +44,13 @@ export default function Stage({ scenes }) {
   // Capture mode: no dots, no badge, no cursor, no live sound.
   const clean = params.has('clean')
 
-  const show = useCallback((next) => {
-    resetClock()
-    setAt((p) => ({ ...p, i: clampIndex(typeof next === 'function' ? next(p.i) : next) }))
+  const show = useCallback((next, due = null) => {
+    resetClock(due ?? undefined)
+    setAt((p) => {
+      const n = clampIndex(typeof next === 'function' ? next(p.i) : next)
+      reseed(n)
+      return { ...p, i: n, at: due }
+    })
   }, [clampIndex])
 
   // A wipe covers the frame for its first half, swaps the scene, then uncovers it.
@@ -62,7 +69,7 @@ export default function Stage({ scenes }) {
       unlockAudio()
       if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); setPlaying(false); go(iRef.current + 1) }
       if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); setPlaying(false); show((p) => p - 1) }
-      if (e.key === ' ') { e.preventDefault(); setPlaying((p) => !p) }
+      if (e.key === ' ') { e.preventDefault(); setAt((p) => ({ ...p, at: null })); setPlaying((p) => !p) }
       if (e.key === 'Home') { setPlaying(false); show(0) }
       if (e.key === 'End') { setPlaying(false); show(count - 1) }
     }
@@ -75,14 +82,18 @@ export default function Stage({ scenes }) {
 
   useEffect(() => {
     if (!autoplaying) return
-    const ms = ((scenes[i].dur ?? 6) + readHold) * 1000
+    // Timed from when the scene was due, not from when this ran, so lateness never adds up
+    // over a film. A tab that was asleep starts afresh instead of racing to catch up.
+    const now = performance.now()
+    const began = at !== null && now - at < 250 ? at : now
+    const due = began + ((scenes[i].dur ?? 6) + readHold) * 1000
     // A wipe starts half its length early, so the swap still lands on the scene's end
     // and the film keeps the length the recorder computed.
     const wipes = arrival(scenes[i + 1]) === 'wipe'
-    const cover = wipes && setTimeout(() => setWipe({ key: Date.now(), color: groundFor(scenes[i + 1]).bg }), ms - (WIPE / 2) * 1000)
-    const timer = setTimeout(() => show((p) => p + 1), ms)
+    const cover = wipes && setTimeout(() => setWipe({ key: Date.now(), color: groundFor(scenes[i + 1]).bg }), due - now - (WIPE / 2) * 1000)
+    const timer = setTimeout(() => show(i + 1, due), due - now)
     return () => { clearTimeout(timer); clearTimeout(cover) }
-  }, [autoplaying, i, run, scenes, readHold, show])
+  }, [autoplaying, i, run, at, scenes, readHold, show])
 
   const scene = scenes[i]
 
@@ -112,28 +123,32 @@ export default function Stage({ scenes }) {
   // What the recorder and the screenshot tool read.
   useEffect(() => {
     const length = (s) => (s.dur ?? 6) + readHold
+    const starts = scenes.reduce((list, s) => [...list, { id: s.id, t: list.length ? list.at(-1).t + list.at(-1).len : 0, len: length(s) }], [])
+    const fps = Number(params.get('fps')) || deck.fps || 60
     window.__gertie = {
       frame: { width: fw, height: fh },
+      fps,
       total: scenes.reduce((sum, s) => sum + length(s), 0),
       music: deck.music,
       ids: scenes.map((s) => s.id),
-      starts: scenes.reduce((list, s) => [...list, { id: s.id, t: list.length ? list.at(-1).t + list.at(-1).len : 0, len: length(s) }], []),
-      cues() {
-        let t = 0
-        return scenes.flatMap((s) => {
-          const cues = (s.sfx ?? []).map((c) => ({ t: t + c.at, src: cueSrc(c), gain: c.gain ?? 1 }))
-          t += length(s)
-          return cues
-        })
-      },
-      // Restart from the first scene in autoplay; returns the wall-clock start in ms.
-      start() {
-        resetClock()
-        setAt((p) => ({ i: 0, run: p.run + 1 }))
-        setPlaying(true)
-        return Date.now()
-      },
+      starts,
+      cues: () => scenes.flatMap((s, n) => (s.sfx ?? []).map((c) => ({ t: starts[n].t + c.at, src: cueSrc(c), gain: c.gain ?? 1 }))),
+      player: params.has('render') ? createPlayer({
+        fps,
+        starts,
+        preload: () => scenes.map((s) => s.preload?.()),
+        mount(n, autoplay) {
+          const due = performance.now()
+          resetClock(due)
+          reseed(n)
+          setWipe(null)
+          setAt((p) => ({ i: n, run: p.run + 1, at: due }))
+          setPlaying(autoplay)
+        },
+      }) : null,
     }
+  // The URL is read once: it does not change while the page is open.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scenes, readHold, fw, fh])
 
   const Scene = scene.Component
@@ -144,6 +159,7 @@ export default function Stage({ scenes }) {
 
   return (
     <motion.div
+      key={run}
       data-scene={i}
       data-scene-id={scene.id}
       data-scene-dur={scene.dur ?? 6}
@@ -155,6 +171,7 @@ export default function Stage({ scenes }) {
         if (e.shiftKey) show((p) => p - 1)
         else go(i + 1)
       }}
+      initial={{ backgroundColor: bg }}
       animate={{ backgroundColor: bg }}
       // A cut or a wipe changes the ground at once; only the soft swap fades it.
       transition={{ duration: arrival(scene) === 'fade' ? dur.fast : 0, ease: ease.soft }}
@@ -193,7 +210,7 @@ export default function Stage({ scenes }) {
                 borderRadius: 7,
                 background: dotColor,
                 opacity: idx === i ? 1 : 0.35,
-                transition: 'width 0.4s ease, opacity 0.4s ease, background 0.4s ease',
+                transition: 'opacity 0.4s ease, background 0.4s ease',
               }}
             />
           ))}

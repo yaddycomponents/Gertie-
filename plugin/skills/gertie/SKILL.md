@@ -107,6 +107,9 @@ medium before writing your own. Then use:
 - [scenes.md](references/scenes.md) — layout and timing of each slide archetype;
 - [kits.md](references/kits.md) — the interface, world, 3D and sound kits, the scene
   clock, formats and assets;
+- [principles.md](references/principles.md) — how Gertie moves: one lead a scene that winds
+  up, lands and settles, and the twelve principles behind it. Name each scene's lead before
+  writing it;
 - [motion.md](references/motion.md) — pacing, holds and stagger;
 - [design.md](references/design.md) — hierarchy, colour, type, layout, numbers, and the
   generated look to avoid; [craft.md](references/craft.md) for shades, depth, text over
@@ -120,6 +123,9 @@ then delete the ones the film does not use and bring `src/narration.json` in ste
 ids must exist; empty its `scenes` list for a film with no voice). When a scene needs something the base lacks, extend the base in
 its own layer first — a token in the style file, a preset in `src/motion.js`, a part in
 `src/components/` or `src/kits/` — then use it from the scene.
+
+Lint holds scenes to the theme, the clock and smooth properties. Fix what it names in the
+style file or a preset; do not switch a rule off.
 
 Done when `npm run lint` and `npm run build` pass.
 
@@ -136,7 +142,9 @@ glass, wide-spaced or crushed type, faint text. Fix each note as
 and judge them against [review.md](references/review.md). Fix what fails and shoot again. Every interface, level
 and 3D scene gets a filmstrip: the report cannot see inside them.
 
-Done when the command reports no problems **and** every scene passes the review list by
+Then run `npm run smooth`: every frame has to fit 1/60 s.
+
+Done when both commands report no problems **and** every scene passes the review list by
 eye. A clean report with an unread sheet is not done.
 
 ## 9. Export
@@ -145,8 +153,9 @@ eye. A clean report with an unread sheet is not done.
 npm run record        # → deck.mp4 at the deck's format, with its sound
 ```
 
-The recording plays in real time and adds one second after the last scene (`TAIL=0`
-removes it). Pull three or four frames back out of the mp4 and look at them before
+The recording is stepped frame by frame, at 60 frames a second, and
+adds one second after the last scene (`--tail 0` removes it). After a fix, re-export only
+that scene to check it: `npm run record -- --scene <id> --out out/check.mp4`. Pull three or four frames back out of the mp4 and look at them before
 handing over.
 
 Tell the user the file path, the running time, the style, and any asset whose licence asks
