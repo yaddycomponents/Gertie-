@@ -112,6 +112,47 @@ test('a stretch of the film matches the same frames of the whole', () => {
   assert.deepEqual(some.map((f, n) => (same(f, whole[n]) ? null : n)).filter((n) => n !== null), [])
 })
 
+test('a hand-written loop runs once a frame, and a repeating timer keeps time', async () => {
+  const dir = project('loop')
+  writeFileSync(join(dir, 'src/scenes/index.js'), `
+import { createElement, useEffect } from 'react'
+window.seen = { frames: 0, turns: 0 }
+setInterval(() => { window.seen.turns += 1 }, 40)
+function Loop() {
+  useEffect(() => {
+    window.seen = { frames: 0, turns: 0 }
+    let id
+    const frame = () => { window.seen.frames += 1; id = requestAnimationFrame(frame) }
+    const seen = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) id = requestAnimationFrame(frame) })
+    seen.observe(document.body)
+    return () => { seen.disconnect(); cancelAnimationFrame(id) }
+  }, [])
+  return createElement('p', null, 'loop')
+}
+export const scenes = [{ id: 'loop', bg: '#ffffff', dur: 3, Component: Loop }]
+`)
+  writeFileSync(join(dir, 'count.mjs'), `
+import { openFilm } from './scripts/film.mjs'
+const film = await openFilm({ fps: 60 })
+const { page } = await film.newPage()
+const seen = await page.evaluate(async () => { const { player } = window.__gertie; await player.open(0); await player.at(2); return window.seen })
+console.log('SEEN' + JSON.stringify(seen))
+await film.close()
+process.exit(0)
+`)
+  const output = await new Promise((resolve) => {
+    const run = spawn(process.execPath, ['count.mjs'], { cwd: dir, timeout: 120000 })
+    let text = ''
+    run.stdout.on('data', (d) => { text += d })
+    run.stderr.on('data', (d) => { text += d })
+    run.on('close', () => resolve(text))
+  })
+  const seen = JSON.parse(output.match(/SEEN(.*)/)?.[1] ?? assert.fail(output))
+  // Two seconds: 120 frames and the one the scene opens on, 50 turns of 40 ms.
+  assert.ok(Math.abs(seen.frames - 121) <= 1, `${seen.frames} frames`)
+  assert.ok(Math.abs(seen.turns - 50) <= 1, `${seen.turns} turns`)
+})
+
 test('a scene off the theme, off the clock or animating layout fails lint', async () => {
   const { ESLint } = await import(new URL('../template/node_modules/eslint/lib/api.js', import.meta.url))
   const eslint = new (ESLint ?? (await import(new URL('../template/node_modules/eslint/lib/api.js', import.meta.url))).default.ESLint)({ cwd: TEMPLATE })

@@ -187,6 +187,13 @@ Done when the user picks one. Every later scene matches it; the losing looks are
 - **An image at every decision point:** the look-test sheet, a filmstrip of a moving scene,
   frames pulled from the mp4. A picture answers in a second what a paragraph cannot.
 - **Short words around it.** Say what changed and what you need from them, in a few lines.
+- **Fix what they named, keep the thing.** "The list's entrance is not good" asks for a new
+  entrance, not for the list to go. Remove a part only when they say to remove it.
+- **Look for the same fault everywhere.** A note on one scene (text too far, cards colliding)
+  is checked and fixed in every scene before you answer.
+- **Too long means less in it.** Cut content first, then speed up a little: about 20% faster
+  still feels calm, a crowded film does not.
+- **Say what is left.** If a small fault remains, name it and its second. They will find it.
 - **When the user is unhappy,** say in one or two lines what you will change, then show the
   result. Do not defend the last version.
 - **Commit at each approved milestone** when the project is a git repository (the

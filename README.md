@@ -115,8 +115,10 @@ and with art side by side. Use what you own or what is openly licensed.
 | `npm run dev` | live deck at `http://localhost:5173` |
 | `npm run shots` | screenshot every scene → `out/shots/`, with an overflow and error report |
 | `npm run shots -- world 1,3,5,8` | one scene at several seconds: a filmstrip → `out/shots/world/` |
+| `npm run collide` | step every frame and report cards of one `data-group` that cover each other |
 | `npm run record` | export `deck.mp4` at the deck's format, with its sound |
 | `npm run record -- --scene world` | export one scene, or a stretch with `--from 12 --to 20` |
+| `npm run bits -- Silk` | add a [React Bits](https://reactbits.dev) component to your film, with its licence |
 | `npm run smooth` | time every frame against 1/60 s, as a computer four times slower would |
 | `npm run narrate -- --dry` | check narration timing against each scene |
 | `npm run lint` | the usual, plus the house rules: scenes stay on the theme, nothing animates layout |
@@ -208,6 +210,7 @@ The next `npm run record` mixes each clip in at the start of its scene.
 | `references/kits.md` | the interface, world, 3D and sound kits, the scene clock, formats and assets |
 | `references/principles.md` | how Gertie moves: wind up, land, settle, and the twelve principles of animation applied to films like these |
 | `references/motion.md` | pacing rules, a timing table, and a list of things tried and rejected |
+| `references/react-bits.md` | when to suggest a React Bits background or text effect, its licence, and how to add one to a film |
 | `references/review.md` | how to read the screenshots and fix what fails |
 
 ## Changes and releases

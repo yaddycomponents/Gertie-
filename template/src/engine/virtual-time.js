@@ -23,6 +23,9 @@ let now = 0
 let ids = 0
 const timers = new Map()
 const frames = new Map()
+// Asked for from inside an animation frame: they belong to the next one.
+const nextFrames = new Map()
+let drawing = false
 let loading = 0
 let grew = false
 let work = 0
@@ -59,8 +62,8 @@ export function installTime() {
     return ((x ^ (x >>> 14)) >>> 0) / 4294967296
   }
 
-  window.requestAnimationFrame = (run) => { ids += 1; frames.set(ids, run); return ids }
-  window.cancelAnimationFrame = (id) => { frames.delete(id) }
+  window.requestAnimationFrame = (run) => { ids += 1; (drawing ? nextFrames : frames).set(ids, run); return ids }
+  window.cancelAnimationFrame = (id) => { frames.delete(id); nextFrames.delete(id) }
   const add = (run, ms, args, every) => {
     ids += 1
     const delay = Math.max(1, Number(ms) || 0)
@@ -111,7 +114,17 @@ async function flush() {
 // Real paints, for what the browser itself reports: element sizes and font requests.
 const paint = () => Promise.race([
   new Promise((resolve) => nextPaint(() => nextPaint(resolve))),
-  new Promise((resolve) => wait(resolve, 250)),
+  new Promise((resolve) => wait(resolve, 1500)),
+])
+
+// The browser tells a page about sizes and visibility when it next paints, first come first
+// served. Once our own late-made observers have heard, so has everyone in the scene.
+const observed = () => Promise.race([
+  Promise.all([window.ResizeObserver, window.IntersectionObserver].map((Observer) => new Promise((resolve) => {
+    const observer = new Observer(() => { observer.disconnect(); resolve() })
+    observer.observe(document.body)
+  }))),
+  new Promise((resolve) => wait(resolve, 1500)),
 ])
 
 function callAll(list) {
@@ -177,8 +190,13 @@ async function setVideos() {
 
 // Draws the moment `to`, in milliseconds: due timers, then animation frames, repeated
 // while the scene is still adding elements or waiting for files.
-async function step(to) {
+// `draw` is a frame of the film; without it, only a timer going off between two frames.
+async function step(to, draw) {
   now = to
+  if (draw) {
+    for (const [id, run] of nextFrames) frames.set(id, run)
+    nextFrames.clear()
+  }
   const began = realNow()
   const due = [...timers].filter(([, t]) => t.due <= to + EPS).sort((a, b) => a[1].due - b[1].due)
   for (const [id, t] of due) {
@@ -188,10 +206,20 @@ async function step(to) {
     callAll([t.run])
   }
   await flush()
+  if (!draw) {
+    document.body.getBoundingClientRect()
+    setCss()
+    work += realNow() - began
+    return
+  }
   for (let pass = 0; pass < 6; pass += 1) {
     const queue = [...frames.values()]
     frames.clear()
+    // A loop runs once a frame however many passes loading takes, or one that adds up time
+    // would count the same moment twice.
+    drawing = true
     callAll(queue)
+    drawing = false
     await flush()
     // Laying out starts the CSS transitions this frame causes. They are held at once: any
     // wait below would let them run on in real time.
@@ -200,7 +228,7 @@ async function step(to) {
     setCss()
     const more = grew
     grew = false
-    if (more) { loadBackgrounds(); await paint(); await flush() }
+    if (more) { loadBackgrounds(); await paint(); await observed(); await flush() }
     const waited = await settle()
     setCss()
     if (!waited && !more) break
@@ -214,9 +242,9 @@ export async function advance(to) {
   for (;;) {
     const next = Math.min(...[...timers.values()].map((t) => t.due))
     if (next >= to - EPS) break
-    await step(Math.max(next, now))
+    await step(Math.max(next, now), false)
   }
-  await step(to)
+  await step(to, true)
 }
 
 // Milliseconds of script, style and layout since last asked: what the frame cost to
@@ -224,7 +252,11 @@ export async function advance(to) {
 export const takeWork = () => { const spent = work; work = 0; return spent }
 
 // Sets the clock without playing what lies between.
-export const jump = (to) => { now = to }
+export function jump(to) {
+  now = to
+  // A repeating timer picks up from here; it does not run through every turn it missed.
+  for (const t of timers.values()) if (t.every) t.due = to + t.every
+}
 // Lets React put a new scene in place, counted as part of what the scene costs.
 export async function commit() {
   const began = realNow()
