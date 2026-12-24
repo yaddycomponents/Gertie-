@@ -74,7 +74,9 @@ Colour carries meaning; decoration is what is left when it does not.
 - **Flip a block that shouts.** When light text on a colour needs a very dark fill to pass
   contrast and that block now steals the frame, use dark text in that hue on a pale tint
   of it instead.
-- **No pure black.** The darkest ink is a very dark, slightly tinted grey.
+- **No pure black by default.** The darkest ink is a very dark, slightly tinted grey. When the
+  user asks for plain black with white text, give them exactly that: one accent in one place,
+  and nothing glowing behind the words.
 - **Shades are made once, in the style.** Ramps of about nine shades per colour, greys
   tinted warm or cool on purpose: see [craft.md](craft.md), "Colour ramps".
 - **Brand colours are inputs, not a palette.** A brand with six colours still gets one
@@ -119,6 +121,9 @@ Colour carries meaning; decoration is what is left when it does not.
 - **Space from a scale.** Gaps and sizes come from a fixed set whose steps differ by about
   25% or more. To choose, try a step and compare it with the steps either side; never
   fine-tune between two close values.
+- **Words sit beside their picture.** A name is about 70 px from the picture it names, and
+  nothing comes between them, least of all a preview of the next one. Centre the pair in the
+  frame rather than pushing its halves to the edges.
 - **Groups by distance.** The space around a group is clearly larger than the space inside
   it: label to value, heading to text, item to item. Equal gaps make grouping ambiguous.
 - **A block is as wide as its content needs.** Do not stretch text or a chart to fill 1920
@@ -152,6 +157,11 @@ Colour carries meaning; decoration is what is left when it does not.
 
 - **Texture is quieter than content.** A pattern, shader or swirl sits at low contrast
   behind the content, never at full strength under text or cards.
+- **A row of pictures matches.** Every picture fills its card. One with a mat or a border
+  among full ones looks like a mistake. When a crop is too tight, extend a plain or blurred
+  edge of the picture instead of framing it, and never by redrawing a person.
+- **An effect has its places.** Asked for more colour or movement, add a touch in one place. A
+  background that worked for one scene is noise behind all of them.
 - **One hue for every graphic in a frame,** 3D models, shaders and canvases included: shades
   of the accent or the ground, from the style. A different loud texture on every card is
   noise, not variety; vary the content instead. The taste check counts the hues inside

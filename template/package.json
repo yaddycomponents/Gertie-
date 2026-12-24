@@ -13,6 +13,7 @@
     "shots": "node scripts/shots.mjs",
     "bits": "node scripts/bits.mjs",
     "smooth": "node scripts/smooth.mjs",
+    "collide": "node scripts/collide.mjs",
     "ref": "node scripts/references.mjs"
   },
   "dependencies": {

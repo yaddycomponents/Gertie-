@@ -31,6 +31,7 @@ all film long.
 | Camera move through the frame (zoom into a part) | look closer | going from the whole to a detail |
 | Hold on a colour field, then reveal | pause, here is the point | the one payoff of the film |
 | Cross-fade | time passing, softly | rarely, between two calm scenes |
+| Cards travel into a moving grid and the next come out ([continuous.md](continuous.md)) | these all belong together | a ranking or a year in pictures, as the whole film's way of moving |
 
 Set it per scene with `transition: 'cut' | 'fade' | 'wipe'` (kits.md, "Transitions and
 grounds"). The default fade-and-slide suits a live deck and is too soft for most films:

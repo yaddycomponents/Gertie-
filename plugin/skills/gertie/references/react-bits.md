@@ -54,7 +54,9 @@ Then read the props at the top of the component's file, and:
 5. **Tell the taste check** when a text effect builds letters from overlapping pieces, as
    `SplitFlapText` does: put `data-taste-skip` on the element around it, and nothing else in
    there. Judge its size and contrast by eye instead.
-6. **Leave its files alone.** Wrap it in a scene; lint skips `src/vendor/`.
+6. **Leave its files alone.** Wrap it in a scene; lint skips `src/vendor/`. The exception is
+   time: when your own cards must move with it, give the film's copy a `time` prop in place
+   of its own clock.
 
 ```jsx
 import Silk from '../vendor/react-bits/Silk/Silk'
@@ -79,7 +81,11 @@ settings (December 2026). These moved by themselves and looked usable in a film:
 
 - **Nothing moved** without a scroll or a pointer: `GridDistortion`, `CurvedLoop`, `ScrollFloat`,
   `ScrollReveal`, `SplitText`, `TextCursor`, `VariableProximity`.
-- **Not tried:** `AeroShards`, `ShapeWaves`, and the Animations, Components and Micro groups. Most
+- **Used in a finished film:** `GridMotion` as the moving grid of
+  [continuous.md](continuous.md) and `GhostFibers` as faint light in the corners, both given a
+  `time` prop; `HoloCard` for one winning card, at an intensity of about 0.3 (at 0.85 the foil hid
+  the face). `CircularGallery` left trails and grey stand-ins, and was dropped.
+- **Not tried:** `AeroShards`, `ShapeWaves`, and the rest of the Animations, Components and Micro groups. Most
   of those are controls for a website.
 - **Two exports may differ slightly** for some of them, `Aurora` among them. Each scene of one
   export is drawn in one go, so it is consistent in itself. After re-exporting part of a

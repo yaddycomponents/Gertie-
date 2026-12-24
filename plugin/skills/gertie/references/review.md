@@ -72,6 +72,9 @@ palette swatch, a showcase of styles), and say so to the user.
   on the block when the card appears.
 - **Nothing collides:** captions clear the action, and a card or headline does not cross a
   character, a flag or an object.
+- **Hand-overs are looked at.** Most faults sit where one group leaves and the next arrives:
+  shoot those seconds 0.4 s apart. `npm run collide` checks every frame between them.
+- **Labels miss the picture's own title.** A tab or caption never covers lettering or a face.
 - **Nothing leaves the frame** that the viewer needs: a pop-up card is fully visible.
 - **No dead stretch:** two neighbouring frames that look the same mean a hold to shorten.
 - **3D reads at a glance:** the subject fills about half the frame, is lit on the side
@@ -93,6 +96,8 @@ palette swatch, a showcase of styles), and say so to the user.
 | `taste:` wide-spaced or crushed text | natural spacing; spaced capitals only on one short label |
 | `taste:` text too faint | raise contrast with a token override, or cut the text |
 | Looks fine but feels generic | add the style's own devices from `styles.md` |
+| Cards cover each other on the way | give their places the same left-to-right order, let one group land before the next leaves ([continuous.md](continuous.md)) |
+| Name far from its picture | about 70 px apart, the pair centred ([design.md](design.md)) |
 | Pointer misses its target | shoot the click second, read the target's position off the image, convert it (× Surface width / 1920, then − (64, 60) inside an `AppShell`), correct the path |
 | Card or text cut off in a world | lower the block, shrink the card, or widen `view` |
 | 3D subject too near the text | move the camera back or lower the `look` point |

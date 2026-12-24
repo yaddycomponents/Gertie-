@@ -61,6 +61,7 @@ npm run lint && npm run build
 npm run shots                    # every scene → out/shots/sheet.jpg
 npm run shots -- <id> 1,3,5,8    # one scene at several seconds → out/shots/<id>/sheet.jpg
 npm run smooth                   # does every frame fit 1/60 s on a slower computer?
+npm run collide                  # do cards marked data-group="<set>" cover each other in any frame?
 ```
 
 A scene is done when the commands pass, the report shows no overflow, taste notes or

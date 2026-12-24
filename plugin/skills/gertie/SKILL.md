@@ -117,6 +117,8 @@ medium before writing your own. Then use:
   generated look to avoid; [craft.md](references/craft.md) for shades, depth, text over
   pictures and recreated product screens;
 - [editing.md](references/editing.md) — cuts, transitions, structure and sound;
+- [continuous.md](references/continuous.md) — a film with no cuts, where cards travel in and
+  out of a moving grid: for a ranking or a year in pictures;
 - the chosen style's section in [styles.md](references/styles.md) — what makes it itself.
 
 Replace the starter scenes with the user's film: `src/scenes/index.js` lists only their
@@ -144,9 +146,10 @@ glass, wide-spaced or crushed type, faint text. Fix each note as
 and judge them against [review.md](references/review.md). Fix what fails and shoot again. Every interface, level
 and 3D scene gets a filmstrip: the report cannot see inside them.
 
-Then run `npm run smooth`: every frame has to fit 1/60 s.
+Then run `npm run smooth`: every frame has to fit 1/60 s. When cards move as a group, mark
+them `data-group` and run `npm run collide` too: collisions fall between the stills.
 
-Done when both commands report no problems **and** every scene passes the review list by
+Done when the commands report no problems **and** every scene passes the review list by
 eye. A clean report with an unread sheet is not done.
 
 ## 9. Export
