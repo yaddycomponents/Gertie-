@@ -45,16 +45,34 @@ function record(dir, ...args) {
 
 const frames = ({ dir }) => readdirSync(join(dir, 'frames')).sort().map((f) => join(dir, 'frames', f))
 
-// Equal, allowing a graphics card one step of rounding in a colour channel.
+// Equal, give or take what Chrome itself varies between two launches: a step of rounding in
+// a colour, and letter widths, which it reads one of two ways and which can move the edges of
+// a line of text by under a pixel. So each pixel has to lie within the range of the pixels
+// touching it in the other picture, both ways round. A few strays are allowed for the
+// corners of small shapes. A wrong colour, font or moment changes far more.
+const STRAY = 16
 function same(a, b) {
   const [x, y] = [readFileSync(a), readFileSync(b)]
   if (x.equals(y)) return true
   const [p, q] = [readPng(x), readPng(y)]
   if (p.width !== q.width || p.height !== q.height) return false
+  const near = (color, other, i, j) => {
+    const around = []
+    for (let v = Math.max(0, j - 1); v <= Math.min(p.height - 1, j + 1); v += 1) {
+      for (let u = Math.max(0, i - 1); u <= Math.min(p.width - 1, i + 1); u += 1) around.push(other.rgb(u, v))
+    }
+    return color.every((c, n) => {
+      const range = around.map((rgb) => rgb[n])
+      return c >= Math.min(...range) - 1 && c <= Math.max(...range) + 1
+    })
+  }
+  let stray = 0
   for (let j = 0; j < p.height; j += 1) {
     for (let i = 0; i < p.width; i += 1) {
       const [c, d] = [p.rgb(i, j), q.rgb(i, j)]
-      if (c.some((v, n) => Math.abs(v - d[n]) > 1)) return false
+      if (c.every((v, n) => Math.abs(v - d[n]) <= 1)) continue
+      if (!near(c, q, i, j) || !near(d, p, i, j)) stray += 1
+      if (stray > STRAY) return false
     }
   }
   return true

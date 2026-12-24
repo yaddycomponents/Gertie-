@@ -90,7 +90,12 @@ export function installTime() {
   })
 
   new MutationObserver((changes) => {
-    if (changes.some((c) => [...c.addedNodes].some((n) => n.nodeType === 1))) grew = true
+    const added = changes.flatMap((c) => [...c.addedNodes]).filter((n) => n.nodeType === 1)
+    if (added.length) grew = true
+    // Until a stylesheet arrives, nobody knows which fonts it will ask for.
+    for (const el of added) {
+      if (el.matches('link[rel="stylesheet"]') && !el.sheet) track(new Promise((resolve) => { el.addEventListener('load', resolve); el.addEventListener('error', resolve) }))
+    }
   }).observe(document.documentElement, { childList: true, subtree: true })
 }
 
@@ -188,17 +193,19 @@ async function step(to) {
     frames.clear()
     callAll(queue)
     await flush()
-    if (pass === 0) {
-      document.body.getBoundingClientRect()
-      work += realNow() - began
-    }
+    // Laying out starts the CSS transitions this frame causes. They are held at once: any
+    // wait below would let them run on in real time.
+    document.body.getBoundingClientRect()
+    if (pass === 0) work += realNow() - began
+    setCss()
     const more = grew
     grew = false
     if (more) { loadBackgrounds(); await paint(); await flush() }
-    if (!(await settle()) && !more) break
+    const waited = await settle()
+    setCss()
+    if (!waited && !more) break
     await flush()
   }
-  setCss()
   await setVideos()
 }
 
