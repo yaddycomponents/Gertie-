@@ -4,30 +4,48 @@
 // function of time — a game level, a 3D camera move, typed text — reads this clock,
 // so one number decides the whole frame and the frame can be reproduced exactly.
 
-import { useEffect, useState } from 'react'
+import { useSyncExternalStore } from 'react'
 
 let origin = performance.now()
 let frozen = null
 
-export const sceneTime = () => frozen ?? (performance.now() - origin) / 1000
-export const resetClock = () => { origin = performance.now(); window.__gertieClock = false }
+export const sceneTime = () => frozen ?? Math.max(0, performance.now() - origin) / 1000
 // ?t=3.2 freezes every clock-driven scene at that moment.
 export const freezeClock = (t) => { frozen = t }
 
-// Re-renders the calling component every frame with the scene time.
-export function useTime() {
-  const [t, setT] = useState(sceneTime)
-  useEffect(() => {
-    // Tells the screenshot tool this scene moves on the clock, so it shoots a filmstrip.
-    window.__gertieClock = true
-    let raf = requestAnimationFrame(function tick() {
-      setT(sceneTime())
-      raf = requestAnimationFrame(tick)
-    })
-    return () => cancelAnimationFrame(raf)
-  }, [])
-  return t
+// One animation-frame loop serves every component on the clock, so they all draw the same
+// instant. It runs only while something is listening.
+const listeners = new Set()
+let current = 0
+let raf = 0
+
+function tick() {
+  current = sceneTime()
+  listeners.forEach((notify) => notify())
+  raf = requestAnimationFrame(tick)
 }
+
+function subscribe(notify) {
+  // Tells the screenshot tool this scene moves on the clock, so it shoots a filmstrip.
+  window.__gertieClock = true
+  listeners.add(notify)
+  if (listeners.size === 1) { current = sceneTime(); raf = requestAnimationFrame(tick) }
+  return () => {
+    listeners.delete(notify)
+    if (!listeners.size) cancelAnimationFrame(raf)
+  }
+}
+
+// Starts the clock for a new scene. `at` is the moment it was due, which can be a few
+// milliseconds before now.
+export const resetClock = (at = performance.now()) => {
+  origin = at
+  current = sceneTime()
+  window.__gertieClock = false
+}
+
+// Re-renders the calling component every frame with the scene time.
+export const useTime = () => useSyncExternalStore(subscribe, () => current)
 
 export const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v))
 export const lerp = (a, b, p) => a + (b - a) * p

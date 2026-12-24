@@ -2,9 +2,9 @@
 // hues that mean something: coral is blocked, sage is clear.
 // Suits decision briefings, analyses and plans where diagrams carry the data.
 
-import { type, track, ease as baseEase, dur, spring, transparent } from './_base.js'
+import { type, track, ease as baseEase, dur, spring, weight, transparent } from './_base.js'
 
-export { dur, spring }
+export { dur, spring, weight }
 export const ease = { ...baseEase, out: [0.16, 1, 0.3, 1] }
 
 export const meta = {

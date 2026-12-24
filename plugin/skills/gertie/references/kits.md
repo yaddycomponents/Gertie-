@@ -34,7 +34,7 @@ const jitter = seeded(n)                             // repeatable "random" 0..1
 
 Write a clock scene as a pure function of `t`: position, visibility and state all computed
 from it, nothing remembered between frames. Then any second of the scene can be shot and
-checked: `npm run shots -- <id> 1,3,5,8` (taken in real time, accurate to about 0.1 s).
+checked: `npm run shots -- <id> 1,3,5,8` (exact to the frame).
 In the live preview, `?scene=<id>&t=3.2` freezes the clock at that second. Use `seeded()`
 wherever you want randomness, so two renders match.
 
@@ -189,7 +189,7 @@ const SpaceScene = lazy(loadSpace)
 
 For a model, call `preloadModel('/models/product.glb')` (from `kits/models`) at the top of
 the scene file. `npm run record` draws 3D on the graphics card; on a Linux server it uses
-the processor unless `GPU=1` is set, and 3D then records at a lower frame rate.
+the processor unless `GPU=1` is set, which takes longer and drops no frames.
 
 - **3D is for the moment, not the explanation.** Explain with flat scenes; use 3D for the
   reveal, the object, the place. A step-by-step process told in 3D is hard to follow.
@@ -227,7 +227,7 @@ Flat scenes get depth from layers that answer one camera at different rates.
   to show what it produced. A scene that opens wide on a small panel wastes its first seconds.
 - **Text lives on the depth-1 plane, sharp.** Far planes are dim and soft; near planes are
   shapes only.
-- **No blur filters on moving layers.** They cost frames in the recording. Blur a far
+- **No blur filters on moving layers.** They stutter in the live deck. Blur a far
   image once in the file (`ffmpeg -i a.jpg -vf gblur=sigma=4 far-a.jpg`); `Bokeh` is a
   gradient, not a filter.
 - **`Tilt` turns a panel in space** on a soft shadow. Keep it under 20°, and ease it

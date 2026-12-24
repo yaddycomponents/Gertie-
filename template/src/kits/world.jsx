@@ -202,7 +202,7 @@ export function Burst({ x, y, at, t, n = 10, power = 1, color = tokens.text.eyeb
       {Array.from({ length: n }, (_, i) => {
         const angle = seeded(i, x) * Math.PI * 2
         const reach = (70 + seeded(i, 9) * 110) * power * easing.out(p)
-        return <span key={i} style={{ position: 'absolute', width: 14, height: 14, background: color, left: Math.cos(angle) * reach, bottom: Math.sin(angle) * reach - p * p * 90, opacity: 1 - p }} />
+        return <span key={i} style={{ position: 'absolute', width: 14, height: 14, background: color, left: 0, bottom: 0, transform: `translate(${Math.cos(angle) * reach}px, ${p * p * 90 - Math.sin(angle) * reach}px)`, opacity: 1 - p }} />
       })}
     </At>
   )

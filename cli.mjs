@@ -134,7 +134,7 @@ async function theme(id, o) {
     '',
     `import { defineTheme } from './_base.js'`,
     '',
-    'export const { meta, tokens, ease, dur, spring } = defineTheme({',
+    'export const { meta, tokens, ease, dur, spring, weight } = defineTheme({',
     `  id: '${id}',`,
     `  name: '${name}',`,
     `  mood: '${(o.mood ?? 'our own brand').replace(/'/g, "\\'")}',`,

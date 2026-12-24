@@ -135,7 +135,7 @@ export function BarList({ items, at = 0, step = 0.15, width = 1100, label = 380,
         return [
           <div key={`l${n}`} style={{ fontSize: size * 0.8, lineHeight: 1.1, textAlign: 'right', opacity: span(t, at + n * step, at + n * step + 0.3) }}>{x.label}</div>,
           <div key={`b${n}`} style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-            <div style={{ height: size, width: `${(x.value / top) * 100 * p}%`, maxWidth: '85%', background: fill, borderRadius: size * 0.18 }} />
+            <div style={{ height: size, width: `${(x.value / top) * 85}%`, clipPath: `inset(0 ${(1 - p) * 100}% 0 0 round ${size * 0.18}px)`, background: fill, borderRadius: size * 0.18 }} />
             <span style={{ fontFamily: tokens.font.mono, fontSize: size * 0.7, fontVariantNumeric: 'tabular-nums', opacity: p }}>{x.display ?? Math.round(x.value * p).toLocaleString('en-US')}</span>
           </div>,
         ]
@@ -160,7 +160,7 @@ export function TradingCard({ children, at = 0, width = 520, height = 720, color
     >
       {children}
       {sweep > 0 && sweep < 1 && (
-        <div aria-hidden style={{ position: 'absolute', top: 0, bottom: 0, width: width * 0.5, left: lerp(-width * 0.6, width * 1.1, sweep), background: 'linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.45), transparent)', transform: 'skewX(-12deg)' }} />
+        <div aria-hidden style={{ position: 'absolute', top: 0, bottom: 0, width: width * 0.5, left: 0, background: 'linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.45), transparent)', transform: `translateX(${lerp(-width * 0.6, width * 1.1, sweep)}px) skewX(-12deg)` }} />
       )}
     </div>
   )

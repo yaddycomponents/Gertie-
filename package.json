@@ -41,6 +41,7 @@
     "url": "https://github.com/yaddycomponents/Gertie-/issues"
   },
   "scripts": {
+    "test": "node --test test/*.test.mjs",
     "changeset": "changeset",
     "release:version": "changeset version && node .github/scripts/sync-plugin-version.mjs && npm install --package-lock-only --ignore-scripts",
     "release:publish": "changeset publish"

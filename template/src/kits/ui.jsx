@@ -311,7 +311,7 @@ export function Strike({ from, to, at = 0 }) {
     <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 12 }}>
       <span style={{ position: 'relative', color: tokens.text.muted }}>
         {from}
-        <span style={{ position: 'absolute', left: 0, top: '52%', height: 2, width: `${span(t, at, at + 0.4) * 100}%`, background: tokens.data.beforeBar }} />
+        <span style={{ position: 'absolute', left: 0, top: '52%', height: 2, width: '100%', transform: `scaleX(${span(t, at, at + 0.4)})`, transformOrigin: '0 50%', background: tokens.data.beforeBar }} />
       </span>
       <span style={{ fontWeight: 600, color: tokens.data.afterNum, opacity: span(t, at + 0.35, at + 0.7) }}>{to}</span>
     </span>

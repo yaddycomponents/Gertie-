@@ -51,6 +51,8 @@ palette swatch, a showcase of styles), and say so to the user.
   after `dur`; raise `dur` or bring the delays in.
 - **One point:** you can say what the scene is for in one short sentence.
 - **One accent:** a single region draws the eye.
+- **One lead:** one thing lands, and its filmstrip passes the questions at the end of
+  [principles.md](principles.md).
 - **Text is short:** a kicker, a headline, at most one supporting line. No line wraps that
   was meant to sit on one line.
 - **Readable from the back of a room:** the smallest text that matters is at least about

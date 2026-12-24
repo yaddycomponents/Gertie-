@@ -18,7 +18,7 @@ holds the catalogs, recipes and pacing rules. This file holds the code rules.
 - **Parts** — `src/components/` (slides) and `src/kits/` (`ui.jsx` interface, `world.jsx` +
   `level.js` game level, `three.jsx` 3D, `depth.jsx` camera, tilt and before/after wipe).
 - **Scenes** — `src/scenes/*.jsx` arrange the layers above.
-- **Engine** — `src/engine/` (scene clock, frame, sound) and `src/deck.js` (format, music).
+- **Engine** — `src/engine/` (scene clock, frame, sound) and `src/deck.js` (format, frame rate, music).
 
 ## Writing a scene
 
@@ -28,6 +28,11 @@ holds the catalogs, recipes and pacing rules. This file holds the code rules.
 - The root element fills the stage: `position: 'absolute', inset: 0`.
 - Entrances come from presets: `<motion.div {...fadeUp({ delay: 0.5 })} />`, sequenced with
   `delay` in seconds. A new kind of move goes into `motion.js` first.
+- One thing a scene is its lead, and only it uses `land` or `windUp` (`<Lead>` for type).
+  `jolt({ delay: contact(LEAD) })` makes a neighbour react; `overlap(i)` staggers a group.
+- Lint enforces three house rules (`scripts/lint-rules.mjs`): scenes name no colour,
+  typeface or curve; nothing animates layout, `filter` or `boxShadow`; scenes use
+  `useTime()` and `seeded()`, never timers or `Math.random()`.
 - Anything that must stay in step with something else reads the scene clock:
   `const t = useTime()` from `src/engine/clock`, with `span`, `track` and `easing`. Compute
   the frame from `t` alone, and use `seeded()` for randomness.
@@ -55,6 +60,7 @@ entrance or continues the previous picture. Import a scene that uses `kits/three
 npm run lint && npm run build
 npm run shots                    # every scene → out/shots/sheet.jpg
 npm run shots -- <id> 1,3,5,8    # one scene at several seconds → out/shots/<id>/sheet.jpg
+npm run smooth                   # does every frame fit 1/60 s on a slower computer?
 ```
 
 A scene is done when the commands pass, the report shows no overflow, taste notes or
@@ -88,8 +94,12 @@ after any style change.
   imported by the scenes and by `index.js`, so picture and sound stay in step.
 - `npx gertie init` makes the project a git repository. Commit at each approved step (the
   treatment, the look test, the built film, the recording) so an earlier pass can come back.
-- `record.mjs` captures in real time, because Framer Motion's fades run on the compositor
-  and cannot be stepped. A recording takes as long as the film. Sound is mixed in afterwards
+- `record.mjs` and `npm run shots` open the deck with `?render`, which replaces the
+  browser's clock, timers and animation frames with ones stepped by hand
+  (`src/engine/virtual-time.js`). It must be installed before Framer Motion or three.js
+  loads, so `main.jsx` imports nothing else statically; the app starts in `boot.jsx`.
+  Animated GIFs and iframes do not follow that clock. Animate colours as hex or `rgb()`:
+  Framer Motion cannot step `oklch()` or `lab()`. Sound is mixed in afterwards
   from the scenes' `sfx` cues and `deck.music`; the live deck only makes sound after a click.
 - A scene `id` is shared by `?scene=<id>`, `npm run shots -- <id>` and `src/narration.json`.
   Renaming a scene means renaming it in each.

@@ -116,8 +116,11 @@ and with art side by side. Use what you own or what is openly licensed.
 | `npm run shots` | screenshot every scene → `out/shots/`, with an overflow and error report |
 | `npm run shots -- world 1,3,5,8` | one scene at several seconds: a filmstrip → `out/shots/world/` |
 | `npm run record` | export `deck.mp4` at the deck's format, with its sound |
+| `npm run record -- --scene world` | export one scene, or a stretch with `--from 12 --to 20` |
+| `npm run smooth` | time every frame against 1/60 s, as a computer four times slower would |
 | `npm run narrate -- --dry` | check narration timing against each scene |
-| `npm run lint` · `npm run build` | the usual |
+| `npm run lint` | the usual, plus the house rules: scenes stay on the theme, nothing animates layout |
+| `npm run build` | the usual |
 
 | Key / action | Does |
 |---|---|
@@ -156,19 +159,26 @@ npx playwright install chromium   # one-time: downloads the browser
 npm run record
 ```
 
-The recorder builds the deck, plays it in a headless browser, captures frames as it runs,
-keeps each frame's true timestamp, and mixes in the sound cues. Capture is real-time, so a
-one-minute film takes about a minute. ffmpeg is bundled.
+The recorder builds the deck, stops its clock, and moves it one frame at a time in headless
+browsers, then mixes in the sound cues. Every frame is exact however long it takes to draw,
+so nothing is dropped at 60 fps or on a machine with no graphics card. Scenes are shared
+between several browsers, and the picture does not depend on how many. ffmpeg is bundled.
 
-| Variable | Default | Does |
-|---|---|---|
-| `OUT` | `deck.mp4` | output file |
-| `FPS` | `30` | output frame rate |
-| `TAIL` | `1000` | extra milliseconds after the last scene |
-| `HOLD` | `0` | extra seconds on every scene |
-| `SILENT` | | set to `1` to leave the sound out |
+Everything drawn by React, Framer Motion, three.js, CSS and `<video>` follows that clock.
+Animated GIFs and embedded pages do not: use a video or an image sequence instead.
 
-Set the format (`landscape`, `vertical`, `square`) and a music bed in `src/deck.js`.
+| Option | Variable | Default | Does |
+|---|---|---|---|
+| `--out` | `OUT` | `deck.mp4` | output file |
+| `--fps` | `FPS` | `deck.fps` (60) | frame rate |
+| `--scene` | | | export one scene, by id or index |
+| `--from`, `--to` | | | export a stretch, in seconds |
+| `--workers` | `WORKERS` | up to 4 | browsers at once |
+| `--tail` | `TAIL` | `1000` | extra milliseconds after the last scene |
+| `--hold` | `HOLD` | `0` | extra seconds on every scene |
+| `--silent` | `SILENT=1` | | leave the sound out |
+
+Set the format (`landscape`, `vertical`, `square`), the frame rate and a music bed in `src/deck.js`.
 
 ### Narration (optional)
 
@@ -196,6 +206,7 @@ The next `npm run record` mixes each clip in at the start of its scene.
 | `references/styles.md` | what makes each style itself, and how to make your own |
 | `references/scenes.md` | about thirty slide archetypes with layout and timing |
 | `references/kits.md` | the interface, world, 3D and sound kits, the scene clock, formats and assets |
+| `references/principles.md` | how Gertie moves: wind up, land, settle, and the twelve principles of animation applied to films like these |
 | `references/motion.md` | pacing rules, a timing table, and a list of things tried and rejected |
 | `references/review.md` | how to read the screenshots and fix what fails |
 

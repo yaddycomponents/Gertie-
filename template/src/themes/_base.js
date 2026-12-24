@@ -25,6 +25,8 @@ export const ease = {
   out: [0.22, 1, 0.36, 1],
   inOut: [0.65, 0, 0.35, 1],
   soft: [0.4, 0, 0.2, 1],
+  // Gathers speed all the way down, as something dropped does. Only for a landing.
+  fall: [0.55, 0, 0.85, 0.4],
 }
 
 export const dur = {
@@ -38,6 +40,15 @@ export const dur = {
 export const spring = {
   gentle: { type: 'spring', stiffness: 90, damping: 18, mass: 1 },
   pop: { type: 'spring', stiffness: 260, damping: 20 },
+}
+
+// How heavy a thing is decides how it moves: heavy things prepare longer, travel slower,
+// give less and take longer to come to rest. Seconds, frame pixels, and `give` as a share
+// of the object's size.
+export const weight = {
+  light: { wind: 0.1, travel: 0.3, settle: 0.24, lift: 20, give: 0.07 },
+  medium: { wind: 0.15, travel: 0.4, settle: 0.36, lift: 34, give: 0.05 },
+  heavy: { wind: 0.22, travel: 0.5, settle: 0.52, lift: 48, give: 0.035 },
 }
 
 export const transparent = 'rgba(0,0,0,0)'
@@ -126,5 +137,5 @@ export function defineTheme({
   for (const [key, value] of Object.entries(overrides)) {
     tokens[key] = value && typeof value === 'object' ? { ...derived[key], ...value } : value
   }
-  return { meta: { id, name, mood, fonts }, tokens, ease, dur, spring }
+  return { meta: { id, name, mood, fonts }, tokens, ease, dur, spring, weight }
 }

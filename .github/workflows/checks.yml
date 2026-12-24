@@ -21,6 +21,13 @@ jobs:
       - run: npm ci
       - uses: ./.github/actions/check-package
 
+      - name: The starter lints, and its frames are reproducible
+        run: |
+          npm ci --prefix template
+          npm run lint --prefix template
+          (cd template && npx playwright install --with-deps chromium)
+          npm test
+
       - name: Changeset present
         if: ${{ !startsWith(github.head_ref, 'changeset-release/') }}
         run: |

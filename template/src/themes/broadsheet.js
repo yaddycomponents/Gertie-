@@ -2,9 +2,9 @@
 // corners, a yellow highlighter and one red editor's mark.
 // Suits live talks, deep dives and anything argued like an article.
 
-import { type, track, ease, dur, spring, transparent } from './_base.js'
+import { type, track, ease, dur, spring, weight, transparent } from './_base.js'
 
-export { ease, dur, spring }
+export { ease, dur, spring, weight }
 
 export const meta = {
   id: 'broadsheet',

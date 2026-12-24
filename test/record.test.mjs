@@ -1,0 +1,115 @@
+// The recorder's promise: a frame is the same picture however the film is shared out.
+// Records the starter film with one browser, with three, and in part, and compares them.
+//
+//   npm test        (needs: npm ci in template/, and npx playwright install chromium)
+
+import { after, before, test } from 'node:test'
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { basename, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { readPng } from '../template/scripts/pixels.mjs'
+
+const TEMPLATE = fileURLToPath(new URL('../template', import.meta.url))
+const FPS = 6
+const root = mkdtempSync(join(tmpdir(), 'gertie-test-'))
+after(() => rmSync(root, { recursive: true, force: true }))
+
+function project(name) {
+  const dir = join(root, name)
+  const skip = new Set(['node_modules', 'dist', 'frames', 'out'])
+  cpSync(TEMPLATE, dir, { recursive: true, filter: (src) => !skip.has(basename(src)) })
+  symlinkSync(join(TEMPLATE, 'node_modules'), join(dir, 'node_modules'))
+  const edit = (file, from, to) => {
+    const text = readFileSync(join(dir, file), 'utf8')
+    assert.ok(text.includes(from), `${file} no longer contains ${from}`)
+    writeFileSync(join(dir, file), text.replace(from, to))
+  }
+  // A wipe starts in the scene before its own, and the shortest music bed is the hardest.
+  edit('src/scenes/index.js', "{ id: 'numbers',", "{ id: 'numbers', transition: 'wipe',")
+  edit('src/deck.js', 'music: null', "music: { src: '/sfx/tick.wav', gain: 0.2 }")
+  return dir
+}
+
+function record(dir, ...args) {
+  return new Promise((resolve) => {
+    const run = spawn(process.execPath, ['record.mjs', '--fps', String(FPS), ...args], { cwd: dir, env: { ...process.env, KEEP_FRAMES: '1' }, timeout: 300000 })
+    let output = ''
+    run.stdout.on('data', (d) => { output += d })
+    run.stderr.on('data', (d) => { output += d })
+    run.on('close', (code) => resolve({ code, output, dir }))
+  })
+}
+
+const frames = ({ dir }) => readdirSync(join(dir, 'frames')).sort().map((f) => join(dir, 'frames', f))
+
+// Equal, allowing a graphics card one step of rounding in a colour channel.
+function same(a, b) {
+  const [x, y] = [readFileSync(a), readFileSync(b)]
+  if (x.equals(y)) return true
+  const [p, q] = [readPng(x), readPng(y)]
+  if (p.width !== q.width || p.height !== q.height) return false
+  for (let j = 0; j < p.height; j += 1) {
+    for (let i = 0; i < p.width; i += 1) {
+      const [c, d] = [p.rgb(i, j), q.rgb(i, j)]
+      if (c.some((v, n) => Math.abs(v - d[n]) > 1)) return false
+    }
+  }
+  return true
+}
+
+let one
+let three
+let part
+const FROM = 36 // in the scene before the wipe
+const TO = 39
+before(async () => {
+  [one, three, part] = await Promise.all([
+    record(project('one'), '--workers', '1'),
+    record(project('three'), '--workers', '3'),
+    record(project('part'), '--from', String(FROM), '--to', String(TO)),
+  ])
+})
+
+test('every export finishes, with no page errors', () => {
+  for (const run of [one, three, part]) {
+    assert.equal(run.code, 0, run.output)
+    assert.ok(!run.output.includes('page reported errors'), run.output)
+    assert.ok(existsSync(join(run.dir, 'deck.mp4')) && statSync(join(run.dir, 'deck.mp4')).size > 10000)
+  }
+})
+
+test('one browser and three give the same frames', () => {
+  const [a, b] = [frames(one), frames(three)]
+  assert.equal(a.length, b.length)
+  assert.deepEqual(a.map((f, n) => (same(f, b[n]) ? null : n)).filter((n) => n !== null), [])
+})
+
+test('a stretch of the film matches the same frames of the whole', () => {
+  const whole = frames(one).slice(FROM * FPS, TO * FPS)
+  const some = frames(part)
+  assert.equal(some.length, whole.length)
+  assert.deepEqual(some.map((f, n) => (same(f, whole[n]) ? null : n)).filter((n) => n !== null), [])
+})
+
+test('a scene off the theme, off the clock or animating layout fails lint', async () => {
+  const { ESLint } = await import(new URL('../template/node_modules/eslint/lib/api.js', import.meta.url))
+  const eslint = new (ESLint ?? (await import(new URL('../template/node_modules/eslint/lib/api.js', import.meta.url))).default.ESLint)({ cwd: TEMPLATE })
+  const bad = `import { motion } from 'framer-motion'
+export default function Bad() {
+  setTimeout(() => {}, 5)
+  return <motion.div animate={{ width: 5, x: 5 }} transition={{ ease: [0.1, 0, 1, 1] }} style={{ color: '#ff0000' }} />
+}`
+  const [result] = await eslint.lintText(bad, { filePath: join(TEMPLATE, 'src/scenes/Bad.jsx') })
+  assert.deepEqual(result.messages.map((m) => m.ruleId).filter((id) => id?.startsWith('gertie/')).sort(), ['gertie/clock', 'gertie/smooth', 'gertie/theme', 'gertie/theme'])
+})
+
+test('a wrong option is refused with a reason', async () => {
+  const [scene, option] = await Promise.all([record(one.dir, '--scene', 'nope'), record(part.dir, '--wat')])
+  assert.equal(scene.code, 1)
+  assert.match(scene.output, /No scene "nope"\. Scenes: title/)
+  assert.equal(option.code, 1)
+  assert.match(option.output, /--wat/)
+})

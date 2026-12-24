@@ -1,35 +1,7 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.jsx'
-import { meta, tokens } from './theme'
-import { freezeClock, resetClock } from './engine/clock'
-
-const root = document.documentElement
-root.style.setProperty('--deck-bg', tokens.bg.primary)
-root.style.setProperty('--deck-ink', tokens.text.primary)
-root.style.setProperty('--deck-font-body', tokens.font.body)
-
-// Load the theme's fonts before the first scene mounts, so opening text never
-// reflows. The timeout keeps the deck usable offline, on fallback fonts.
-if (meta.fonts) {
-  const link = document.createElement('link')
-  link.rel = 'stylesheet'
-  link.href = meta.fonts
-  await new Promise((resolve) => {
-    link.onload = link.onerror = resolve
-    setTimeout(resolve, 3000)
-    document.head.append(link)
-  })
+// ?render hands the clock to the recorder and the screenshot tool. That has to happen
+// before Framer Motion and three.js load, so the deck itself is imported afterwards.
+if (new URLSearchParams(location.search).has('render')) {
+  const { installTime } = await import('./engine/virtual-time')
+  installTime()
 }
-
-// ?t=3.2 holds every clock-driven scene at that second.
-const at = new URLSearchParams(location.search).get('t')
-if (at !== null) freezeClock(Number(at))
-resetClock()
-
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+await import('./boot.jsx')

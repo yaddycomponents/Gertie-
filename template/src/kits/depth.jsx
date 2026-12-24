@@ -62,8 +62,8 @@ export function Backdrop({ grid = true, depth = 0.25, colors = [tokens.text.eyeb
     <Plane depth={depth} style={{ inset: '-12%' }}>
       {spots.map(([x, y, size], n) => (
         <div key={n} style={{
-          position: 'absolute', left: `${x + Math.sin(t * 0.25 + n * 2) * 4}%`, top: `${y + Math.cos(t * 0.2 + n) * 4}%`,
-          width: `${size}%`, aspectRatio: '1', transform: 'translate(-50%, -50%)', borderRadius: '50%',
+          position: 'absolute', left: `${x}%`, top: `${y}%`,
+          width: `${size}%`, aspectRatio: '1', transform: `translate(calc(-50% + ${Math.sin(t * 0.25 + n * 2) * 4}cqw), calc(-50% + ${Math.cos(t * 0.2 + n) * 4}cqh))`, borderRadius: '50%',
           background: `radial-gradient(circle, ${colors[n % colors.length]} 0%, transparent 66%)`, opacity: 0.2,
         }}
         />
@@ -95,8 +95,8 @@ export function Bokeh({ n = 6, depth = 1.7, opacity = 0.55, colors = [tokens.tex
         const c = colors[i % colors.length]
         return (
           <div key={i} style={{
-            position: 'absolute', left: `${x + Math.cos(t * 0.3 + i * 1.7) * 1.2}%`, top: `${y + Math.sin(t * 0.4 + i) * 3}%`, width: size, height: size,
-            transform: 'translate(-50%, -50%)', borderRadius: '50%', opacity,
+            position: 'absolute', left: `${x}%`, top: `${y}%`, width: size, height: size,
+            transform: `translate(calc(-50% + ${Math.cos(t * 0.3 + i * 1.7) * 1.2}cqw), calc(-50% + ${Math.sin(t * 0.4 + i) * 3}cqh))`, borderRadius: '50%', opacity,
             background: `radial-gradient(circle, ${c} 0%, ${c} 38%, transparent 70%)`,
           }}
           />
@@ -145,16 +145,19 @@ export function Wipe({ at = 1.5, duration = 1, before, after, labels = ['Before'
       <div style={{ position: 'absolute', inset: 0 }}>{after}</div>
       {p < 1 && <div style={{ position: 'absolute', inset: 0, clipPath: `inset(0 0 0 ${p * 100}%)` }}>{before}</div>}
 
-      <div style={{ ...chip, left: `calc(${p * 100}% + 44px)`, background: tokens.bg.primary, color: tokens.text.muted, border: `2px solid ${tokens.border}`, opacity: 1 - span(p, 0.75, 0.95) }}>
-        {labels[0]}
+      {/* Full-width layers slid by their own width: moving `left` would lay out every frame. */}
+      <div style={{ position: 'absolute', inset: 0, transform: `translateX(${p * 100}%)`, opacity: 1 - span(p, 0.75, 0.95) }}>
+        <div style={{ ...chip, left: 44, background: tokens.bg.primary, color: tokens.text.muted, border: `2px solid ${tokens.border}` }}>{labels[0]}</div>
       </div>
       <div style={{ ...chip, left: 44, background: tokens.data.afterNum, color: tokens.bg.primary, opacity: span(p, 0.3, 0.5), transform: `scale(${0.9 + 0.1 * easing.back(span(p, 0.3, 0.6))})`, transformOrigin: '0 50%' }}>
         {labels[1]}
       </div>
 
       {moving && (
-        <div style={{ position: 'absolute', top: 0, bottom: 0, left: `${p * 100}%`, width: 6, marginLeft: -3, background: '#fff', boxShadow: '0 0 0 1px rgba(0,0,0,0.15), 0 0 30px rgba(255,255,255,0.8)', zIndex: 5 }}>
+        <div style={{ position: 'absolute', inset: 0, transform: `translateX(${p * 100}%)`, zIndex: 5 }}>
+        <div style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: 6, marginLeft: -3, background: '#fff', boxShadow: '0 0 0 1px rgba(0,0,0,0.15), 0 0 30px rgba(255,255,255,0.8)' }}>
           <div style={{ position: 'absolute', top: '50%', left: '50%', width: 64, height: 64, margin: -32, borderRadius: '50%', background: '#fff', boxShadow: '0 6px 20px rgba(0,0,0,0.25)', display: 'grid', placeItems: 'center', fontFamily: tokens.font.mono, fontWeight: 700, fontSize: 26, color: '#222' }}>‹›</div>
+        </div>
         </div>
       )}
     </div>
