@@ -111,6 +111,8 @@ medium before writing your own. Then use:
   up, lands and settles, and the twelve principles behind it. Name each scene's lead before
   writing it;
 - [motion.md](references/motion.md) — pacing, holds and stagger;
+- [react-bits.md](references/react-bits.md) — when no kit has the background or text effect a
+  beat needs: what to suggest from React Bits, its licence, and how to add it;
 - [design.md](references/design.md) — hierarchy, colour, type, layout, numbers, and the
   generated look to avoid; [craft.md](references/craft.md) for shades, depth, text over
   pictures and recreated product screens;

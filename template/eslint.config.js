@@ -6,7 +6,8 @@ import gertie from './scripts/lint-rules.mjs'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist', 'frames', 'out']),
+  // Borrowed code (npm run bits) keeps its author's style.
+  globalIgnores(['dist', 'frames', 'out', 'src/vendor']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [
