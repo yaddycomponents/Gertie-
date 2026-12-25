@@ -160,8 +160,13 @@ npm run record        # → deck.mp4 at the deck's format, with its sound
 
 The recording is stepped frame by frame, at 60 frames a second, and
 adds one second after the last scene (`--tail 0` removes it). After a fix, re-export only
-that scene to check it: `npm run record -- --scene <id> --out out/check.mp4`. Pull three or four frames back out of the mp4 and look at them before
+that scene to check it: `npm run record -- --scene <id> --out out/check.mp4`. Run
+`npm run flash` on the recording: it finds a picture that blinks out for a frame, which no
+still shows. Then pull three or four frames back out of the mp4 and look at them before
 handing over.
+
+For a cover or thumbnail, `npm run cover -- <id> <second>` draws one moment at twice the
+film's size. Look at it 320 px wide as well: only the largest line is read at that size.
 
 Tell the user the file path, the running time, the style, and any asset whose licence asks
 for credit. Say what you could not check: you have not heard the sound or watched it move.

@@ -116,6 +116,8 @@ and with art side by side. Use what you own or what is openly licensed.
 | `npm run shots` | screenshot every scene → `out/shots/`, with an overflow and error report |
 | `npm run shots -- world 1,3,5,8` | one scene at several seconds: a filmstrip → `out/shots/world/` |
 | `npm run collide` | step every frame and report cards of one `data-group` that cover each other |
+| `npm run flash` | read the recording frame by frame and report any part of the picture that blinks out |
+| `npm run cover -- title 3.5` | draw one moment at twice the film's size, as `cover.png` |
 | `npm run record` | export `deck.mp4` at the deck's format, with its sound |
 | `npm run record -- --scene world` | export one scene, or a stretch with `--from 12 --to 20` |
 | `npm run bits -- Silk` | add a [React Bits](https://reactbits.dev) component to your film, with its licence |

@@ -17,11 +17,12 @@ export async function openFilm(params = {}) {
   const url = `${server.resolvedUrls.local[0]}?${new URLSearchParams({ render: '', clean: '', ...params })}`
   const browsers = []
 
-  // A browser each, so pages do not queue for one graphics process.
-  async function newPage() {
+  // A browser each, so pages do not queue for one graphics process. `scale` is how many
+  // pixels are drawn for each pixel of the frame.
+  async function newPage(scale = 1) {
     const browser = await chromium.launch({ args: [...(gpu ? ['--use-gl=angle', '--ignore-gpu-blocklist'] : []), '--disable-partial-raster'] })
     browsers.push(browser)
-    const page = await (await browser.newContext({ deviceScaleFactor: 1 })).newPage()
+    const page = await (await browser.newContext({ deviceScaleFactor: scale })).newPage()
     const errors = []
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
     page.on('pageerror', (e) => errors.push(e.message))

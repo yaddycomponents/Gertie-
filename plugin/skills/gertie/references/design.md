@@ -157,6 +157,12 @@ Colour carries meaning; decoration is what is left when it does not.
 
 - **Texture is quieter than content.** A pattern, shader or swirl sits at low contrast
   behind the content, never at full strength under text or cards.
+- **A few things, near the paper.** One or two objects carry a moment; a furnished set, or a
+  large dark panel on a pale page, takes the eye from them. Give boards, cards and props a
+  tint of the ground, and keep the strong colour for the pictures.
+- **A clip has no dark rim.** Rounded corners and a soft shadow lift it off the page; a
+  black edge makes it a television. Clips of one shape keep one size through the film,
+  also when the words say "large": filling the frame pushes everything else out.
 - **A row of pictures matches.** Every picture fills its card. One with a mat or a border
   among full ones looks like a mistake. When a crop is too tight, extend a plain or blurred
   edge of the picture instead of framing it, and never by redrawing a person.

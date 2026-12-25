@@ -46,7 +46,13 @@ transition per scene: each one draws attention to the edit instead of the story.
   change), the payoff and the one action. A recap follows the same shape: where we
   started, what we did, what it added up to.
 - **Chapter cards are pauses.** Use them to reset the eye between movements, never between
-  every scene.
+  every scene. One belongs only where the subject changes, and never straight after the
+  film's title: two title cards in a row stop a story that has not started. In a narrated
+  film about 3 s without the voice is enough: the title stands still for a second or more,
+  and moves in and out over the scenes on either side of it.
+- **Do not play a scene twice.** Showing an earlier scene again near the end reads as a
+  repeat, not as an echo. Bring back one object from it, or gather everything the film has
+  shown into one new picture.
 - **End on the payoff, then stop.** One closing frame with the line and the action, held
   long enough to read twice. No credits roll unless a licence requires it.
 
@@ -69,6 +75,12 @@ user chose them in the treatment.
 - **Music leads the cut.** When there is music, cut on its beats: give scenes a whole
   number of beats, put the biggest change on the downbeat after a build, and let the
   music land before the end card rather than fading under it.
+- **A song with no voice over it is short.** About 7 s each when several follow one another:
+  enough to know the song, and the story is not kept waiting. Start on the line people
+  know, and let the last one ring on into the next scene.
+- **Match music by loudness, not by peaks.** Released songs are mastered far louder than a
+  voice, often by 10 dB. Measure both (`ffmpeg -i <file> -af ebur128 -f null -`), bring a
+  song that plays alone to the voice's level, and put music under speech well below it.
 - **Sound leads picture.** An effect or the music change can arrive a few frames before
   the cut it belongs to; the viewer hears the turn and the picture confirms it.
 - **Fewer, quieter effects.** One for each moment that matters (a click on the control

@@ -330,8 +330,15 @@ Files go in `public/` and are addressed from the root: `public/models/a.glb` →
 - **Ask where an asset came from** when the user supplies one, and keep the licence note
   beside it (see `public/sfx/LICENSE.txt`).
 - **Credit sources** on the closing scene when a licence asks for it.
-- **Prefer drawing in code** (`Glyph`, `Pixels`, kit parts, plain shapes) when it will do:
-  it takes the style's colours and needs no file.
+- **When the user puts someone else's clips or songs in a personal film,** say before they
+  post it that the owners can claim, mute or block it, that no length is short enough to be
+  free, and that a credit is not permission. Suggest a private upload first, where the site
+  shows its claims, and keep an export with the voice only so the music can be changed.
+- **What the user gave goes on screen.** Their picture, page, cover or screen is shown
+  itself, never redrawn as a stand-in. If something in it should not be seen, ask which
+  part to leave out, and show the rest.
+- **Otherwise prefer drawing in code** (`Glyph`, `Pixels`, kit parts, plain shapes) when it
+  will do: it takes the style's colours and needs no file.
 - **Prepare images for the look:** for pixel art, downscale and limit the palette, then
   show it with `Sprite` (crisp scaling):
   `ffmpeg -i in.jpg -vf "scale=120:-1:flags=neighbor,split[a][b];[a]palettegen=max_colors=48[p];[b][p]paletteuse=dither=bayer" out.png`
