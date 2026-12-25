@@ -153,6 +153,32 @@ process.exit(0)
   assert.ok(Math.abs(seen.turns - 50) <= 1, `${seen.turns} turns`)
 })
 
+test('a cover is drawn at twice the size, without what is marked to be left out', async () => {
+  const dir = project('cover')
+  writeFileSync(join(dir, 'src/scenes/index.js'), `
+import { createElement } from 'react'
+const box = (color, left, more) => createElement('div', { style: { position: 'absolute', left, top: 0, width: 200, height: 200, background: color }, ...more })
+const Still = () => createElement('div', null, box('#ff0000', 0), box('#0000ff', 400, { 'data-cover-hide': true }))
+export const scenes = [{ id: 'still', bg: '#ffffff', dur: 3, cut: true, Component: Still }]
+`)
+  const run = (...args) => new Promise((resolve) => {
+    const child = spawn(process.execPath, ['scripts/cover.mjs', ...args], { cwd: dir, timeout: 120000 })
+    let output = ''
+    child.stdout.on('data', (d) => { output += d })
+    child.stderr.on('data', (d) => { output += d })
+    child.on('close', (code) => resolve({ code, output }))
+  })
+  const { code, output } = await run('still', '2')
+  assert.equal(code, 0, output)
+  const png = readPng(readFileSync(join(dir, 'cover.png')))
+  assert.deepEqual([png.width, png.height], [3840, 2160])
+  assert.deepEqual(png.rgb(300, 300), [255, 0, 0])
+  assert.deepEqual(png.rgb(1000, 300), [255, 255, 255])
+  const wrong = await run('nope')
+  assert.equal(wrong.code, 1)
+  assert.match(wrong.output, /No scene "nope"\. Scenes: still/)
+})
+
 test('a scene off the theme, off the clock or animating layout fails lint', async () => {
   const { ESLint } = await import(new URL('../template/node_modules/eslint/lib/api.js', import.meta.url))
   const eslint = new (ESLint ?? (await import(new URL('../template/node_modules/eslint/lib/api.js', import.meta.url))).default.ESLint)({ cwd: TEMPLATE })

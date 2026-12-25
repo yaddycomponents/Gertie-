@@ -74,6 +74,9 @@ palette swatch, a showcase of styles), and say so to the user.
   character, a flag or an object.
 - **Hand-overs are looked at.** Most faults sit where one group leaves and the next arrives:
   shoot those seconds 0.4 s apart. `npm run collide` checks every frame between them.
+- **Nothing blinks.** Record, then run `npm run flash`: it reads every frame and reports any
+  part of the picture that goes and comes back within 0.1 s. Look at the strip it saves
+  for each; a flash can be meant.
 - **Labels miss the picture's own title.** A tab or caption never covers lettering or a face.
 - **Nothing leaves the frame** that the viewer needs: a pop-up card is fully visible.
 - **No dead stretch:** two neighbouring frames that look the same mean a hold to shorten.
@@ -97,6 +100,7 @@ palette swatch, a showcase of styles), and say so to the user.
 | `taste:` text too faint | raise contrast with a token override, or cut the text |
 | Looks fine but feels generic | add the style's own devices from `styles.md` |
 | Cards cover each other on the way | give their places the same left-to-right order, let one group land before the next leaves ([continuous.md](continuous.md)) |
+| A picture blinks while it changes size | its canvas was wiped by a new `width` or `height`: draw again on every change of size, or scale it with CSS |
 | Name far from its picture | about 70 px apart, the pair centred ([design.md](design.md)) |
 | Pointer misses its target | shoot the click second, read the target's position off the image, convert it (× Surface width / 1920, then − (64, 60) inside an `AppShell`), correct the path |
 | Card or text cut off in a world | lower the block, shrink the card, or widen `view` |

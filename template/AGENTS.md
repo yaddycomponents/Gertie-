@@ -62,6 +62,7 @@ npm run shots                    # every scene → out/shots/sheet.jpg
 npm run shots -- <id> 1,3,5,8    # one scene at several seconds → out/shots/<id>/sheet.jpg
 npm run smooth                   # does every frame fit 1/60 s on a slower computer?
 npm run collide                  # do cards marked data-group="<set>" cover each other in any frame?
+npm run flash                    # after recording: does part of the picture blink out in any frame?
 ```
 
 A scene is done when the commands pass, the report shows no overflow, taste notes or
@@ -116,6 +117,11 @@ after any style change.
   frame `data-bleed`, text meant to sit on other text `data-overlay`, and a showcase whose
   subject is the pattern `data-taste-skip`. Scenes on the scene clock also get a
   mid-motion filmstrip in `out/shots/<id>/`.
+- A canvas is wiped whenever its `width` or `height` attribute changes, even by a pixel. A
+  part that draws on one and changes size draws again on every change of size, or keeps the
+  attributes fixed and scales with CSS.
+- `npm run cover -- <id> <second>` draws one moment at twice the film's size for a cover or
+  thumbnail, and leaves out whatever is marked `data-cover-hide`.
 - The starter scenes are a tour of what the base can do, with invented numbers. A finished
   film lists only its own scenes, with the user's real figures; where a figure is unknown,
   ask for it.

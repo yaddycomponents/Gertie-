@@ -9,6 +9,7 @@ out/
 *.mov
 *.m4v
 *.webm
+cover.png
 
 # local environment and secrets
 .env
