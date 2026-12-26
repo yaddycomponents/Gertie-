@@ -1,12 +1,25 @@
 # Gertie
 
-Presentations written as code that play, and export, like motion graphics — with a skill
-that teaches your AI agent how to make them well.
+**Make a film by describing it.** Tell your AI agent the story. It plans the film with you,
+writes every scene as code, checks its own work, and hands you a 60 fps mp4.
+
+[![How I Met Wes Anderson: a short film made with Gertie](https://img.youtube.com/vi/OV3L2GXzuec/maxresdefault.jpg)](https://youtu.be/OV3L2GXzuec)
+
+**[▶ Watch *How I Met Wes Anderson*](https://youtu.be/OV3L2GXzuec)**, a short film made with
+Gertie. The curtain, the paper, the puppets' moves and the subtitles are React components,
+drawn frame by frame. The film clips and pictures were placed in code too, and the music was
+added in a video editor.
+
+```bash
+npx gertie init my-film
+```
+
+It makes slides, product demos, game-style levels and 3D scenes as well:
+
+![Gertie: films and decks written as code. Starter scenes in seven styles: a product interface, a game level, 3D, charts and slides](docs/preview.jpg)
 
 In 1914 Winsor McCay walked on stage, spoke to an animated dinosaur named Gertie, and she
 answered on screen. It was the first animated presentation. This is a tool for making yours.
-
-![Gertie: films and decks written as code. Starter scenes in seven styles: a product interface, a game level, 3D, charts and slides](docs/preview.jpg)
 
 Gertie is two things in one package:
 
