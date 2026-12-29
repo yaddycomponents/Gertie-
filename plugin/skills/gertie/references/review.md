@@ -103,6 +103,7 @@ palette swatch, a showcase of styles), and say so to the user.
 | A picture blinks while it changes size | its canvas was wiped by a new `width` or `height`: draw again on every change of size, or scale it with CSS |
 | Name far from its picture | about 70 px apart, the pair centred ([design.md](design.md)) |
 | Pointer misses its target | shoot the click second, read the target's position off the image, convert it (× Surface width / 1920, then − (64, 60) inside an `AppShell`), correct the path |
+| A passing strip or row looks jerky | it moves in steps: one steady speed, a short brake at the end, and blur along the way it moves ([motion.md](motion.md)) |
 | Card or text cut off in a world | lower the block, shrink the card, or widen `view` |
 | 3D subject too near the text | move the camera back or lower the `look` point |
 | Everything in a kit scene is small | reduce the Surface `width` or the world `view` to zoom in |

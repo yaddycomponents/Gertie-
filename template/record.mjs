@@ -8,6 +8,7 @@
 //   --out deck.mp4   output file        --fps 60      frames a second (deck.fps if not given)
 //   --workers 4      browsers at once   --tail 1000   extra milliseconds at the end
 //   --hold 0         extra seconds a scene            --silent   leave the sound out
+//   --no-subtitles   leave the subtitles out of the picture
 //
 // OUT, FPS, WORKERS, TAIL, HOLD and SILENT=1 do the same from the environment. GPU=0
 // draws 3D on the processor (the default on Linux).
@@ -17,7 +18,10 @@
 // several browsers; the picture does not depend on how many.
 //
 // Sound: each scene's `sfx` cues, `deck.music`, and any narration in out/vo/NN-<id>.mp3
-// (from `npm run narrate`) are mixed in at their moments.
+// (from `npm run narrate`) are mixed in at their moments, over your own recording if the
+// film has one (`npm run voice`).
+//
+// Subtitles (`deck.subtitles`) are also saved beside the mp4, as deck.subtitles.srt.
 //
 // ffmpeg is bundled (ffmpeg-static). Browser: npx playwright install chromium
 
@@ -33,7 +37,7 @@ const fail = (message) => { console.error(`✗ ${message}`); process.exit(1) }
 const text = { type: 'string' }
 let args
 try {
-  args = parseArgs({ options: { out: text, fps: text, workers: text, tail: text, hold: text, scene: text, from: text, to: text, silent: { type: 'boolean' } } }).values
+  args = parseArgs({ options: { out: text, fps: text, workers: text, tail: text, hold: text, scene: text, from: text, to: text, silent: { type: 'boolean' }, 'no-subtitles': { type: 'boolean' } } }).values
 } catch (error) { fail(error.message) }
 
 const env = process.env
@@ -57,12 +61,15 @@ const FFMPEG = [ffmpegStatic, 'ffmpeg'].find((bin) => bin && spawnSync(bin, ['-v
 if (!FFMPEG) fail('no ffmpeg found (npm i -D ffmpeg-static)')
 
 console.log('▸ building…')
-const deck = await openFilm({ ...(asked.fps && { fps: asked.fps }), ...(asked.hold && { hold: asked.hold }) })
+const deck = await openFilm({ ...(asked.fps && { fps: asked.fps }), ...(asked.hold && { hold: asked.hold }), ...(args['no-subtitles'] && { nosubs: '' }) })
 const first = await deck.newPage()
-const { frame: { width, height }, fps: FPS, total, music, starts, cues } = first.film
+const { frame: { width, height }, fps: FPS, total, music, voice, subtitles, starts, cues } = first.film
 
 // What to export, in seconds of the film and then in whole frames.
 const stop = async (message) => { await deck.close(); fail(message) }
+if (voice && asked.hold) await stop('--hold would pull the pictures away from your recording')
+if (voice && !SILENT && !existsSync(join('public', voice.src))) await stop(`your recording is missing at public${voice.src}: run npm run voice again`)
+if (voice && voice.length > total + 0.05) console.log(`! your recording is ${voice.length.toFixed(1)} s and the scenes last ${total.toFixed(1)} s, so its end is cut off`)
 const scene = args.scene === undefined ? null : starts.find((s, n) => s.id === args.scene || String(n) === args.scene)
 if (scene === undefined) await stop(`No scene "${args.scene}". Scenes: ${starts.map((s) => s.id).join(', ')}`)
 const from = scene ? scene.t : asked.from ?? 0
@@ -134,7 +141,7 @@ const spoken = existsSync(VO)
   : []
 // Mixed in the film's own time; the exported stretch is cut out of the finished mix.
 const ends = begins + length
-const sounds = SILENT ? [] : [...cues, ...spoken].filter((c) => c.t < ends && existsSync(file(c.src)))
+const sounds = SILENT ? [] : [...(voice ? [{ t: 0, src: voice.src, gain: voice.gain ?? 1 }] : []), ...cues, ...spoken].filter((c) => c.t < ends && existsSync(file(c.src)))
 const bed = !SILENT && music && existsSync(file(music.src)) ? music : null
 const inputs = []
 const graph = []
@@ -148,7 +155,7 @@ if (bed) {
   inputs.push('-i', file(bed.src))
   graph.push(`[${sounds.length + 1}:a]aformat=channel_layouts=stereo,volume=${bed.gain ?? 0.3},aloop=loop=-1:size=2147483647,atrim=0:${ends},afade=t=out:st=${Math.max(0, ends - fade)}:d=${fade}[a${sounds.length}]`)
 }
-const heard = sounds.filter((c) => c.t >= begins).length
+const heard = sounds.filter((c) => c.t >= begins && c.src !== voice?.src).length
 const tracks = sounds.length + (bed ? 1 : 0)
 if (tracks) {
   const mixed = Array.from({ length: tracks }, (_, n) => `[a${n}]`).join('')
@@ -163,5 +170,19 @@ const ff = spawnSync(FFMPEG, [
 ], { stdio: 'inherit' })
 
 if (ff.status !== 0) fail('ffmpeg failed')
-console.log(`✓ ${OUT} — ${width}×${height}, ${length.toFixed(1)} s, ${tracks ? `${heard} sound${heard === 1 ? '' : 's'}${bed ? ' + music' : ''}` : 'silent'}`)
+console.log(`✓ ${OUT} — ${width}×${height}, ${length.toFixed(1)} s, ${tracks ? `${heard} sound${heard === 1 ? '' : 's'}${voice ? ' + your voice' : ''}${bed ? ' + music' : ''}` : 'silent'}`)
+
+// The same subtitles as a file, for a player or YouTube.
+const lines = subtitles.filter((c) => c.to > begins && c.from < ends)
+if (lines.length) {
+  const stamp = (t) => {
+    const ms = Math.round(Math.min(Math.max(t - begins, 0), length) * 1000)
+    const two = (n) => String(Math.floor(n)).padStart(2, '0')
+    return `${two(ms / 3600000)}:${two((ms / 60000) % 60)}:${two((ms / 1000) % 60)},${String(ms % 1000).padStart(3, '0')}`
+  }
+  // Not deck.srt: that may be the file these were read from.
+  const srt = `${OUT.replace(/\.[^./\\]*$/, '')}.subtitles.srt`
+  writeFileSync(srt, lines.map((c, n) => `${n + 1}\n${stamp(c.from)} --> ${stamp(c.to)}\n${c.text}\n`).join('\n'))
+  console.log(`✓ ${srt} — ${lines.length} subtitle${lines.length === 1 ? '' : 's'}`)
+}
 process.exit(0)

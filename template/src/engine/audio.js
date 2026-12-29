@@ -5,6 +5,7 @@ let ctx = null
 const buffers = new Map()
 let timers = []
 let music = null
+let voice = null
 
 export const cueSrc = (cue) => cue.src ?? `/sfx/${cue.name}.wav`
 
@@ -54,4 +55,14 @@ export function setMusic(track, on) {
   }
   if (on && ctx) music.play().catch(() => {})
   else music.pause()
+}
+
+// Your own recording, kept with the picture. `at` is the film second, or null to stop.
+export function setVoice(track, at) {
+  if (!track) return
+  voice ??= new Audio(track.src)
+  if (at === null || at >= track.length || !ctx) return voice.pause()
+  // Left alone while it is in step: moving it is heard as a click.
+  if (Math.abs(voice.currentTime - at) > 0.12) voice.currentTime = at
+  voice.play().catch(() => {})
 }

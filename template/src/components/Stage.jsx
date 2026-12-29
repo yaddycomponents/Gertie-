@@ -3,17 +3,31 @@ import { motion } from 'framer-motion'
 import { tokens, ease, dur } from '../theme'
 import { sceneSwap } from '../motion'
 import { deck } from '../deck'
-import { resetClock } from '../engine/clock'
+import { resetClock, sceneTime } from '../engine/clock'
 import { FORMATS, StageSize } from '../engine/frame'
-import { scheduleCues, stopCues, setMusic, unlockAudio, cueSrc } from '../engine/audio'
+import { scheduleCues, stopCues, setMusic, setVoice, unlockAudio, cueSrc } from '../engine/audio'
 import { createPlayer } from '../engine/player'
 import { reseed } from '../engine/virtual-time'
 import { GroundContext, groundFor } from '../engine/ground'
+import { readSrt } from '../engine/subtitles'
+import Subtitles from './Subtitles'
 
 // How a scene arrives: 'fade' (the default soft swap), 'cut' (same as `cut: true`), or
 // 'wipe' (a band of the new scene's ground sweeps across, the picture changing under it).
 const arrival = (s) => s.transition ?? (s.cut ? 'cut' : 'fade')
 const WIPE = 0.6
+const subtitles = readSrt(deck.subtitles)
+
+// Scenes loaded on demand, once their file is here. React shows a `lazy` component 0.3 s late
+// even when its file has already arrived, so a scene that is ready is drawn directly.
+const loaded = new Map()
+const preload = (s) => Promise.resolve(s.preload?.()).then((file) => { if (file?.default) loaded.set(s, file.default) })
+
+// The choice is made once, as the scene appears: a file arriving later must not restart it.
+function Shown({ scene }) {
+  const [Component] = useState(() => loaded.get(scene) ?? scene.Component)
+  return <Component />
+}
 
 const onResize = (cb) => {
   window.addEventListener('resize', cb)
@@ -40,9 +54,14 @@ export default function Stage({ scenes }) {
   useEffect(() => { iRef.current = i }, [i])
   const [playing, setPlaying] = useState(() => params.has('play'))
   // Extra seconds each scene lingers after its `dur`: ?hold=1.4
-  const readHold = Number(params.get('hold') ?? 0)
+  // A film on a recording keeps the recording's time.
+  const readHold = deck.voice ? 0 : Number(params.get('hold') ?? 0)
   // Capture mode: no dots, no badge, no cursor, no live sound.
   const clean = params.has('clean')
+  const captions = !params.has('nosubs')
+  const starts = useMemo(() => scenes.reduce((list, s) => [...list, { id: s.id, t: list.length ? list.at(-1).t + list.at(-1).len : 0, len: (s.dur ?? 6) + readHold }], []), [scenes, readHold])
+  const playingRef = useRef(playing)
+  useEffect(() => { playingRef.current = playing }, [playing])
 
   const show = useCallback((next, due = null) => {
     resetClock(due ?? undefined)
@@ -69,7 +88,14 @@ export default function Stage({ scenes }) {
       unlockAudio()
       if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); setPlaying(false); go(iRef.current + 1) }
       if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); setPlaying(false); show((p) => p - 1) }
-      if (e.key === ' ') { e.preventDefault(); setAt((p) => ({ ...p, at: null })); setPlaying((p) => !p) }
+      if (e.key === ' ') {
+        e.preventDefault()
+        // With a recording the scene starts over, so that picture and voice set off together.
+        const again = deck.voice && !playingRef.current
+        if (again) { resetClock(); reseed(iRef.current) }
+        setAt((p) => ({ ...p, run: again ? p.run + 1 : p.run, at: null }))
+        setPlaying((p) => !p)
+      }
       if (e.key === 'Home') { setPlaying(false); show(0) }
       if (e.key === 'End') { setPlaying(false); show(count - 1) }
     }
@@ -99,7 +125,7 @@ export default function Stage({ scenes }) {
 
   // Scenes loaded on demand (3D) give a `preload`; fetching them now avoids an empty
   // first half-second when the film reaches them.
-  useEffect(() => { scenes.forEach((s) => s.preload?.()) }, [scenes])
+  useEffect(() => { scenes.forEach((s) => preload(s).catch(() => {})) }, [scenes])
 
   useEffect(() => {
     if (clean) return
@@ -110,6 +136,10 @@ export default function Stage({ scenes }) {
   useEffect(() => {
     if (!clean) setMusic(deck.music, playing)
   }, [playing, clean])
+
+  useEffect(() => {
+    if (!clean) setVoice(deck.voice, playing ? starts[i].t + sceneTime() : null)
+  }, [playing, clean, i, run, starts])
 
   // The frame keeps the deck's shape and fits inside the window.
   const [fw, fh] = FORMATS[params.get('format') ?? deck.format] ?? FORMATS.landscape
@@ -122,21 +152,21 @@ export default function Stage({ scenes }) {
 
   // What the recorder and the screenshot tool read.
   useEffect(() => {
-    const length = (s) => (s.dur ?? 6) + readHold
-    const starts = scenes.reduce((list, s) => [...list, { id: s.id, t: list.length ? list.at(-1).t + list.at(-1).len : 0, len: length(s) }], [])
     const fps = Number(params.get('fps')) || deck.fps || 60
     window.__gertie = {
       frame: { width: fw, height: fh },
       fps,
-      total: scenes.reduce((sum, s) => sum + length(s), 0),
+      total: starts.at(-1).t + starts.at(-1).len,
       music: deck.music,
+      voice: deck.voice,
+      subtitles,
       ids: scenes.map((s) => s.id),
       starts,
       cues: () => scenes.flatMap((s, n) => (s.sfx ?? []).map((c) => ({ t: starts[n].t + c.at, src: cueSrc(c), gain: c.gain ?? 1 }))),
       player: params.has('render') ? createPlayer({
         fps,
         starts,
-        preload: () => scenes.map((s) => s.preload?.()),
+        preload: () => scenes.map(preload),
         mount(n, autoplay) {
           const due = performance.now()
           resetClock(due)
@@ -149,9 +179,8 @@ export default function Stage({ scenes }) {
     }
   // The URL is read once: it does not change while the page is open.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scenes, readHold, fw, fh])
+  }, [scenes, starts, fw, fh])
 
-  const Scene = scene.Component
   const ground = groundFor(scene)
   const bg = ground.bg
   const onDark = scene.ground ? true : scene.bg === tokens.bg.title || scene.bg === tokens.bg.alt
@@ -182,10 +211,11 @@ export default function Stage({ scenes }) {
           <motion.div key={`${run}-${i}`} {...(arrival(scene) === 'fade' ? sceneSwap : {})} style={{ position: 'absolute', inset: 0 }}>
             <GroundContext.Provider value={ground}>
               <Suspense fallback={null}>
-                <Scene />
+                <Shown scene={scene} />
               </Suspense>
             </GroundContext.Provider>
           </motion.div>
+          {captions && scene.subtitles !== false && subtitles.length > 0 && <Subtitles cues={subtitles} start={starts[i].t} />}
           {wipe && (
             <motion.div
               key={wipe.key}

@@ -25,15 +25,19 @@ function tick() {
   raf = requestAnimationFrame(tick)
 }
 
-function subscribe(notify) {
-  // Tells the screenshot tool this scene moves on the clock, so it shoots a filmstrip.
-  window.__gertieClock = true
+function listen(notify) {
   listeners.add(notify)
   if (listeners.size === 1) { current = sceneTime(); raf = requestAnimationFrame(tick) }
   return () => {
     listeners.delete(notify)
     if (!listeners.size) cancelAnimationFrame(raf)
   }
+}
+
+function subscribe(notify) {
+  // Tells the screenshot tool this scene moves on the clock, so it shoots a filmstrip.
+  window.__gertieClock = true
+  return listen(notify)
 }
 
 // Starts the clock for a new scene. `at` is the moment it was due, which can be a few
@@ -46,6 +50,8 @@ export const resetClock = (at = performance.now()) => {
 
 // Re-renders the calling component every frame with the scene time.
 export const useTime = () => useSyncExternalStore(subscribe, () => current)
+// Re-renders only when what `pick` finds at the scene time is a different thing.
+export const useMoment = (pick) => useSyncExternalStore(listen, () => pick(current))
 
 export const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v))
 export const lerp = (a, b, p) => a + (b - a) * p

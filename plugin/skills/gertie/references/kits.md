@@ -301,7 +301,9 @@ and gets their own or licensed sounds found with them: see Sound in
 set `music: { src: '/audio/bed.mp3', gain: 0.3, fade: 1.2 }` in `src/deck.js`. In the live
 deck, sound starts after the first click or key press, as browsers require.
 
-**Narration** is optional. `src/narration.json` holds one line per scene id with a time
+**The user's own recording** is brought in with `npm run voice`: see [voice.md](voice.md).
+
+**Narration** made by a voice service is optional. `src/narration.json` holds one line per scene id with a time
 budget; keep its ids in step with `scenes/index.js`, or empty its `scenes` list when the
 film has no voice. `node scripts/tts.mjs --dry` checks each line against its budget with
 no key. `npm run narrate` needs the user's own ElevenLabs key and voice id (the header of

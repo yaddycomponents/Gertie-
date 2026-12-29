@@ -48,9 +48,11 @@ const frames = ({ dir }) => readdirSync(join(dir, 'frames')).sort().map((f) => j
 // Equal, give or take what Chrome itself varies between two launches: a step of rounding in
 // a colour, and letter widths, which it reads one of two ways and which can move the edges of
 // a line of text by under a pixel. So each pixel has to lie within the range of the pixels
-// touching it in the other picture, both ways round. A few strays are allowed for the
-// corners of small shapes. A wrong colour, font or moment changes far more.
-const STRAY = 16
+// touching it in the other picture, both ways round, give or take SLACK. On Linux a launch
+// in sixty puts a whole word a fraction of a pixel aside: 60 runs of the "styles" scene left
+// at most 8 pixels outside, where a missing or late picture leaves hundreds or thousands.
+const SLACK = 16
+const STRAY = 64
 function same(a, b) {
   const [x, y] = [readFileSync(a), readFileSync(b)]
   if (x.equals(y)) return true
@@ -63,7 +65,7 @@ function same(a, b) {
     }
     return color.every((c, n) => {
       const range = around.map((rgb) => rgb[n])
-      return c >= Math.min(...range) - 1 && c <= Math.max(...range) + 1
+      return c >= Math.min(...range) - SLACK && c <= Math.max(...range) + SLACK
     })
   }
   let stray = 0
@@ -151,6 +153,27 @@ process.exit(0)
   // Two seconds: 120 frames and the one the scene opens on, 50 turns of 40 ms.
   assert.ok(Math.abs(seen.frames - 121) <= 1, `${seen.frames} frames`)
   assert.ok(Math.abs(seen.turns - 50) <= 1, `${seen.turns} turns`)
+})
+
+test('a 3D scene loaded on demand is drawn on its first frame', async () => {
+  const dir = project('late')
+  writeFileSync(join(dir, 'src/scenes/index.js'), `
+import { createElement, lazy } from 'react'
+const load = () => import('./Solid')
+export const scenes = [
+  { id: 'before', bg: '#ffffff', dur: 1, cut: true, Component: () => createElement('p', null, 'before') },
+  { id: 'solid', bg: '#ffffff', dur: 1, cut: true, preload: load, Component: lazy(load) },
+]
+`)
+  writeFileSync(join(dir, 'src/scenes/Solid.jsx'), `
+import { Space } from '../kits/three'
+export default function Solid() {
+  return <Space haze={0} shots={[{ t: 0, pos: [0, 0, 5] }]}><mesh><boxGeometry args={[2, 2, 2]} /><meshBasicMaterial color="#ff0000" /></mesh></Space>
+}
+`)
+  const run = await record(dir, '--scene', 'solid', '--silent')
+  assert.equal(run.code, 0, run.output)
+  assert.deepEqual(readPng(readFileSync(frames(run)[0])).rgb(960, 540).map((v) => v > 128), [true, false, false])
 })
 
 test('a cover is drawn at twice the size, without what is marked to be left out', async () => {
