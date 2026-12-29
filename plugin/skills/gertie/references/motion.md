@@ -73,6 +73,9 @@ These were each built, watched and thrown away. Skip straight past them.
 - **A chart where the winner would do.** Show the one result, not twelve bars.
 - **Typing long text character by character.** Fine for a prompt, tedious for a document.
 - **Long cursor glides.** Movement with no reading value; they took the biggest cut.
+- **A strip that steps from picture to picture.** A film strip, a ticker or a row of photos
+  looks jerky however fast the steps are. One steady speed from start to stop, a short brake
+  at the end, and a little blur along the way it moves.
 - **Idle time.** One cut had 50 of 91 seconds with nothing happening. Halve the holds
   before adding scenes.
 - **A transition effect on every cut.** Kept for one moment only; everywhere else it was

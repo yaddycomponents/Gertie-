@@ -28,6 +28,9 @@ list fades as one block. Sliding a whole list in from the side looks loose.
   in the grid is a pose like any other, so a card lands in a grid that is still moving.
 - **The grid's arithmetic lives in one function** used by both the grid and the cards. If a
   component draws the grid, it must take the time from outside.
+- **Several entries can share the film's clock.** A long film in one scene is recorded by one
+  browser. Cut it into a few entries that draw the same component from different seconds
+  (`cut: true`), and several browsers record it at once.
 - **Change which cards have gaps only while the grid is dark.**
 - **Dim with `brightness`, not opacity.** A see-through card shows the grid through itself. (A
   `filter` worked out from `t` is fine; lint refuses only an animated one.)

@@ -60,6 +60,7 @@ entrance or continues the previous picture. Import a scene that uses `kits/three
 npm run lint && npm run build
 npm run shots                    # every scene → out/shots/sheet.jpg
 npm run shots -- <id> 1,3,5,8    # one scene at several seconds → out/shots/<id>/sheet.jpg
+npm run look -- 1,2.5,40         # those seconds of the whole film, on one sheet → out/look.jpg
 npm run smooth                   # does every frame fit 1/60 s on a slower computer?
 npm run collide                  # do cards marked data-group="<set>" cover each other in any frame?
 npm run flash                    # after recording: does part of the picture blink out in any frame?
@@ -111,6 +112,13 @@ after any style change.
   fonts without failing, so a sheet in the wrong typeface means the fonts did not load.
 - `src/narration.json` feeds `npm run narrate`, which writes `out/vo/NN-<id>.mp3`; the
   recorder mixes those clips in when they exist.
+- **The user's own recording.** `npm run voice -- <file>` writes `public/audio/voice.wav` and
+  `src/voice.json`; `--breath 7.8:0.6` adds a pause. Scenes then take their lengths from
+  `withVoice([{ id, at, … }])`, where `at` is a second of the untouched recording. Never edit
+  `voice.json` or add up breaths by hand; `heard(t)` in `engine/voice.js` gives the film second.
+- `deck.subtitles` is the text of an `.srt`, imported with `?raw`, in the recording's seconds.
+  `record` writes it in the film's seconds as `<name>.subtitles.srt`. `subtitles: false` on a
+  scene hides them there.
 - `npm run shots` checks layout and taste as well as overflow: text cut off by its box,
   text over text, one-word headline endings, contrast against the actual pixels, loud
   colour overload, glows, glass and type spacing. Mark decoration meant to run past the

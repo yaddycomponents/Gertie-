@@ -33,8 +33,8 @@ export async function openFilm(params = {}) {
       await sleep(100)
     }
     const film = await page.evaluate(() => {
-      const { frame, fps, total, music, ids, starts, cues } = window.__gertie
-      return { frame, fps, total, music, ids, starts, cues: cues() }
+      const { frame, fps, total, music, voice, subtitles, ids, starts, cues } = window.__gertie
+      return { frame, fps, total, music, voice, subtitles, ids, starts, cues: cues() }
     })
     await page.setViewportSize(film.frame)
     await page.evaluate(() => window.__gertie.player.ready())

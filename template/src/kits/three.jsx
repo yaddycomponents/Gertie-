@@ -32,9 +32,10 @@ function Rig({ shots }) {
 //   shots  [{ t, pos: [x, y, z], look: [x, y, z] }, …] — camera positions over time
 //   haze   distance fog, in the colour of `background`; 0 turns it off
 export function Space({ shots, haze = 0.035, background = tokens.bg.primary, fov = 38, children }) {
+  // Measured at once: the default waits 50 ms, which leaves the first frames of a scene empty.
   return (
     <div data-bleed style={{ position: 'absolute', inset: 0 }}>
-      <Canvas resize={{ offsetSize: true }} dpr={[1, 2]} camera={{ position: shots[0].pos, fov }} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}>
+      <Canvas resize={{ offsetSize: true, scroll: false, debounce: 0 }} dpr={[1, 2]} camera={{ position: shots[0].pos, fov }} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}>
         {haze > 0 && <fogExp2 attach="fog" args={[background, haze]} />}
         <ambientLight intensity={1.1} />
         <directionalLight position={[4, 7, 5]} intensity={2.2} />

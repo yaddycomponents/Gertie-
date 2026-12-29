@@ -128,6 +128,8 @@ and with art side by side. Use what you own or what is openly licensed.
 | `npm run dev` | live deck at `http://localhost:5173` |
 | `npm run shots` | screenshot every scene → `out/shots/`, with an overflow and error report |
 | `npm run shots -- world 1,3,5,8` | one scene at several seconds: a filmstrip → `out/shots/world/` |
+| `npm run look -- 1,2.5,40` | stills at those seconds of the whole film, on one sheet |
+| `npm run voice -- take.m4a` | use your own recording: the film takes its length from it |
 | `npm run collide` | step every frame and report cards of one `data-group` that cover each other |
 | `npm run flash` | read the recording frame by frame and report any part of the picture that blinks out |
 | `npm run cover -- title 3.5` | draw one moment at twice the film's size, as `cover.png` |
@@ -194,8 +196,30 @@ Animated GIFs and embedded pages do not: use a video or an image sequence instea
 | `--tail` | `TAIL` | `1000` | extra milliseconds after the last scene |
 | `--hold` | `HOLD` | `0` | extra seconds on every scene |
 | `--silent` | `SILENT=1` | | leave the sound out |
+| `--no-subtitles` | | | leave the subtitles out of the picture |
 
 Set the format (`landscape`, `vertical`, `square`), the frame rate and a music bed in `src/deck.js`.
+
+### Your own voice
+
+```bash
+npm run voice -- ~/Downloads/take-3.m4a     # bring it in and list its pauses
+npm run voice -- --breath 7.8:0.6           # hold 0.6 s at second 7.8
+```
+
+Give each scene the second of the recording it starts on, and the film takes its length from
+your voice:
+
+```js
+export const scenes = withVoice([
+  { id: 'opening', at: 0, bg, Component: Opening },
+  { id: 'the-news', at: 7.9, bg, Component: News },
+])
+```
+
+A breath is filled with the sound of your room, and every scene and subtitle after it moves
+by itself. For subtitles, import an `.srt` in `src/deck.js`; `npm run record` draws them in
+the picture and saves a copy in the film's seconds, ready for YouTube.
 
 ### Narration (optional)
 
@@ -225,6 +249,7 @@ The next `npm run record` mixes each clip in at the start of its scene.
 | `references/kits.md` | the interface, world, 3D and sound kits, the scene clock, formats and assets |
 | `references/principles.md` | how Gertie moves: wind up, land, settle, and the twelve principles of animation applied to films like these |
 | `references/motion.md` | pacing rules, a timing table, and a list of things tried and rejected |
+| `references/voice.md` | a film on your own recording: the order of work, breaths, subtitles, and what to show under a voice |
 | `references/react-bits.md` | when to suggest a React Bits background or text effect, its licence, and how to add one to a film |
 | `references/review.md` | how to read the screenshots and fix what fails |
 

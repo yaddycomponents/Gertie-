@@ -119,6 +119,8 @@ medium before writing your own. Then use:
 - [editing.md](references/editing.md) — cuts, transitions, structure and sound;
 - [continuous.md](references/continuous.md) — a film with no cuts, where cards travel in and
   out of a moving grid: for a ranking or a year in pictures;
+- [voice.md](references/voice.md) — a film on the user's own recording: scene times, breaths and
+  subtitles. Read it before the beat sheet, because the recording sets the lengths;
 - the chosen style's section in [styles.md](references/styles.md) — what makes it itself.
 
 Replace the starter scenes with the user's film: `src/scenes/index.js` lists only their
@@ -138,6 +140,7 @@ Done when `npm run lint` and `npm run build` pass.
 ```bash
 npm run shots                    # every scene, just before its time runs out → out/shots/sheet.jpg
 npm run shots -- <id> 1,3,5,8    # one scene at several seconds → out/shots/<id>/sheet.jpg
+npm run look -- 1,2.5,40         # seconds of the whole film, on one sheet → out/look.jpg
 ```
 
 The report includes the taste check: too many loud colours, multi-colour glows, frosted
@@ -167,6 +170,7 @@ handing over.
 
 For a cover or thumbnail, `npm run cover -- <id> <second>` draws one moment at twice the
 film's size. Look at it 320 px wide as well: only the largest line is read at that size.
+Offer the simplest cover first, one word or one object ([editing.md](references/editing.md)).
 
 Tell the user the file path, the running time, the style, and any asset whose licence asks
 for credit. Say what you could not check: you have not heard the sound or watched it move.

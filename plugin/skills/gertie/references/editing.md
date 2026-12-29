@@ -56,6 +56,12 @@ transition per scene: each one draws attention to the edit instead of the story.
 - **End on the payoff, then stop.** One closing frame with the line and the action, held
   long enough to read twice. No credits roll unless a licence requires it.
 
+## Covers
+
+- **One word or one object.** Try the title alone in the film's own material before adding a
+  character, a line or a scene. Each thing added makes the word smaller on a phone.
+- Draw the landscape and the portrait cover separately; a crop of one is not the other.
+
 ## Sound
 
 Sound is part of the edit, and it is opt-in: a film has no effects and no music unless the
@@ -81,6 +87,7 @@ user chose them in the treatment.
 - **Match music by loudness, not by peaks.** Released songs are mastered far louder than a
   voice, often by 10 dB. Measure both (`ffmpeg -i <file> -af ebur128 -f null -`), bring a
   song that plays alone to the voice's level, and put music under speech well below it.
+- **The user's own recording** sets the film's length and cuts: see [voice.md](voice.md).
 - **Sound leads picture.** An effect or the music change can arrive a few frames before
   the cut it belongs to; the viewer hears the turn and the picture confirms it.
 - **Fewer, quieter effects.** One for each moment that matters (a click on the control
